@@ -807,13 +807,16 @@ def _render_analytics():
     with behavior_tab:
         if not active_filtered.empty:
             try:
-                left, right = st.columns(2)
-                with left:
+                top_l, top_r = st.columns(2)
+                with top_l:
                     _plot(churn_distribution(active_filtered), key="analytics_churn_pie")
-                with right:
+                with top_r:
                     _plot(plan_type_analysis(active_filtered), key="analytics_plan_bar")
-                _plot(internet_usage_analysis(active_filtered), key="analytics_usage_hist")
-                _plot(monthly_recharge_analysis(active_filtered), key="analytics_recharge_box")
+                bot_l, bot_r = st.columns(2)
+                with bot_l:
+                    _plot(internet_usage_analysis(active_filtered), key="analytics_usage_hist")
+                with bot_r:
+                    _plot(monthly_recharge_analysis(active_filtered), key="analytics_recharge_box")
             except Exception as error:
                 _show_friendly_error("One or more customer behavior charts could not be displayed.", error)
         else:
@@ -861,13 +864,13 @@ def _render_analytics():
             imp_df = (
                 pd.DataFrame({"Feature": clean_names, "Importance": clf.feature_importances_})
                 .sort_values("Importance", ascending=False)
-                .head(10)
+                .head(8)
                 .sort_values("Importance")
             )
             fig_imp = px.bar(
                 imp_df, x="Importance", y="Feature", orientation="h", text_auto=".3f",
                 color="Importance", color_continuous_scale=["#5BA8A0", "#9FB8AD", "#D4B483", "#E07A5F"],
-                title="Top 10 Random Forest Feature Importances",
+                title="Top 8 Churn Drivers (Random Forest Importance)",
             )
             fig_imp.update_traces(marker_cornerradius=7, textposition="outside", textfont=dict(color="#F7F3EC"))
             fig_imp.update_layout(height=420, bargap=0.25, coloraxis_showscale=False)
