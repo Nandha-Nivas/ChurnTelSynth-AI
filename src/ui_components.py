@@ -1207,7 +1207,7 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
         const CYCLE = 9600;
         let lastBeat = -1;
         let currentStageIdx = -1;
-        const t0 = performance.now();
+        let t0 = null;
 
         const DIALOGUE_STAGES = [
           {
@@ -1245,7 +1245,9 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
         }
 
         function draw(now) {
-          const elapsed = now - t0;
+          requestAnimationFrame(draw);
+          if (t0 === null) t0 = now;
+          const elapsed = Math.max(0, now - t0);
           const p = (elapsed % CYCLE) / CYCLE;
           bg.clearRect(0, 0, w, h);
           fg.clearRect(0, 0, w, h);
@@ -1267,8 +1269,8 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
 
           if (p < 0.22) {
             stageIdx = 0;
-            const k = p / 0.22;
-            const hit = k < 0.45 ? ease(k / 0.45) : Math.max(0, 1 - ease((k - 0.45) / 0.55));
+            const k = Math.max(0, Math.min(1, p / 0.22));
+            const hit = Math.max(0, Math.min(1, k < 0.45 ? ease(k / 0.45) : 1 - ease((k - 0.45) / 0.55)));
             const lunge = Math.pow(hit, 1.35);
             ax = cx - spread + lunge * 102;
             bx = cx + spread - lunge * 102;
@@ -1284,8 +1286,8 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
             if (lastBeat !== 1 && k > 0.42) { triggerImpact(cx, cy, 28, 1.05); lastBeat = 1; }
           } else if (p < 0.44) {
             stageIdx = 1;
-            const k = (p - 0.22) / 0.22;
-            const hit = k < 0.42 ? ease(k / 0.42) : Math.max(0, 1 - ease((k - 0.42) / 0.58));
+            const k = Math.max(0, Math.min(1, (p - 0.22) / 0.22));
+            const hit = Math.max(0, Math.min(1, k < 0.42 ? ease(k / 0.42) : 1 - ease((k - 0.42) / 0.58)));
             const lunge = Math.pow(hit, 1.2);
             ax = cx - spread + 14 + lunge * 106;
             bx = cx + spread - 14 - lunge * 112;
@@ -1303,8 +1305,8 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
             if (lastBeat !== 2 && k > 0.38) { triggerImpact(cx - 8, cy, 38, 1.2); lastBeat = 2; }
           } else if (p < 0.66) {
             stageIdx = 2;
-            const k = (p - 0.44) / 0.22;
-            const surge = Math.sin(k * Math.PI);
+            const k = Math.max(0, Math.min(1, (p - 0.44) / 0.22));
+            const surge = Math.max(0, Math.sin(k * Math.PI));
             const jitterA = Math.sin(elapsed * 0.055) * 4 * surge;
             const jitterB = Math.cos(elapsed * 0.055) * 3 * surge;
             ax = cx - spread + 42 + surge * 58 + jitterA;
@@ -1559,8 +1561,6 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
             }
           }
           fg.globalCompositeOperation = 'source-over';
-
-          requestAnimationFrame(draw);
         }
         requestAnimationFrame(draw);
       </script>
