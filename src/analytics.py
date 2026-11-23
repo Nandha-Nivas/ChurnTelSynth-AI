@@ -1,6 +1,12 @@
-"""Reusable Plotly charts and comparison helpers for the analytics page."""
+"""Reusable Plotly charts and comparison helpers for the analytics page.
+
+Refined warm-editorial chart styling: rounded bars, high-contrast warm palette
+(champagne gold, refined teal, warm coral, cool steel), clean human labels,
+and crisp hover cards.
+"""
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 
 REQUIRED_COLUMNS = {
     "age", "plan_type", "network_quality", "monthly_recharge",
@@ -8,6 +14,10 @@ REQUIRED_COLUMNS = {
 }
 DATASET_ORIGINAL = "Original Simulated Data"
 DATASET_SYNTHETIC = "CTGAN Synthetic Data"
+
+# Balanced, realistic editorial palette with clear visual separation
+CHURN_COLORS = {"Yes": "#E07A5F", "No": "#5BA8A0"}
+DATASET_COLORS = {DATASET_ORIGINAL: "#7C98B6", DATASET_SYNTHETIC: "#D4B483"}
 
 
 class AnalyticsDataError(ValueError):
@@ -28,10 +38,11 @@ def prepare_datasets(original, synthetic):
         data = source.copy()
         data["dataset_type"] = name
         if name == DATASET_ORIGINAL:
-            # Step 5 standardized model output to these plan names. Reuse the
-            # documented mapping so counts can be compared on a common label set.
             data["plan_type"] = data["plan_type"].replace({
-                "Basic": "Prepaid", "Standard": "Prepaid", "Premium": "Postpaid"
+                "Basic": "Prepaid", "Standard": "Prepaid", "Premium": "Postpaid",
+            })
+            data["network_quality"] = data["network_quality"].replace({
+                "Fair": "Average",
             })
         for column in ["age", "monthly_recharge", "internet_usage_gb", "call_minutes", "complaints", "customer_tenure"]:
             data[column] = pd.to_numeric(data[column], errors="coerce")
@@ -63,47 +74,82 @@ def filter_data(data, plan_type="All", network_quality="All", churn="All", age_r
 
 
 def churn_distribution(data):
-    """Build a pie chart of Yes/No churn counts with percentages."""
-    counts = data["churn"].value_counts().reindex(["Yes", "No"], fill_value=0).rename_axis("Churn Status").reset_index(name="Customers")
-    return px.pie(
-        counts, names="Churn Status", values="Customers",
-        title="Customer Churn Distribution",
-        color="Churn Status", color_discrete_map={"Yes": "#E45756", "No": "#2474B5"},
-        hole=0.28,
+    """Build a modern donut chart of Yes/No churn counts with percentages."""
+    counts = (
+        data["churn"]
+        .value_counts()
+        .reindex(["Yes", "No"], fill_value=0)
+        .rename_axis("Churn Status")
+        .reset_index(name="Customers")
     )
+    fig = px.pie(
+        counts,
+        names="Churn Status",
+        values="Customers",
+        title="Customer Churn Distribution",
+        color="Churn Status",
+        color_discrete_map=CHURN_COLORS,
+        hole=0.54,
+    )
+    fig.update_traces(
+        textposition="inside",
+        textinfo="percent+label",
+        textfont=dict(color="#1A1917", size=12),
+        marker=dict(line=dict(color="#24221F", width=3)),
+    )
+    return fig
 
 
 def internet_usage_analysis(data):
     """Build a churn-colored histogram of internet use."""
-    return px.histogram(
-        data, x="internet_usage_gb", color="churn", nbins=30, barmode="overlay", opacity=0.72,
+    fig = px.histogram(
+        data,
+        x="internet_usage_gb",
+        color="churn",
+        nbins=28,
+        barmode="overlay",
+        opacity=0.78,
         facet_col="dataset_type" if data["dataset_type"].nunique() > 1 else None,
-        color_discrete_map={"Yes": "#E45756", "No": "#2474B5"},
-        labels={"internet_usage_gb": "Internet Usage (GB)", "count": "Number of Customers", "churn": "Churn Status"},
+        color_discrete_map=CHURN_COLORS,
+        labels={"internet_usage_gb": "Internet Usage (GB)", "count": "Customers", "churn": "Churn"},
         title="Internet Usage Distribution",
     )
+    fig.update_traces(marker_line_width=0.5, marker_line_color="rgba(26,25,23,0.45)")
+    return fig
 
 
 def monthly_recharge_analysis(data):
-    """Build a box plot comparing recharge and churn status."""
-    return px.box(
-        data, x="churn", y="monthly_recharge", color="churn", points="outliers",
+    """Build a clean violin/box plot comparing recharge and churn status."""
+    fig = px.box(
+        data,
+        x="churn",
+        y="monthly_recharge",
+        color="churn",
+        points="outliers",
         facet_col="dataset_type" if data["dataset_type"].nunique() > 1 else None,
-        color_discrete_map={"Yes": "#E45756", "No": "#2474B5"},
+        color_discrete_map=CHURN_COLORS,
         labels={"churn": "Churn Status", "monthly_recharge": "Monthly Recharge (₹)"},
         title="Monthly Recharge vs Customer Churn",
     )
+    fig.update_traces(line_width=1.6, marker=dict(size=4, opacity=0.65))
+    return fig
 
 
 def plan_type_analysis(data):
-    """Build grouped plan counts by churn status."""
-    return px.histogram(
-        data, x="plan_type", color="churn", barmode="group",
+    """Build grouped plan counts by churn status with rounded modern bars."""
+    fig = px.histogram(
+        data,
+        x="plan_type",
+        color="churn",
+        barmode="group",
         facet_col="dataset_type" if data["dataset_type"].nunique() > 1 else None,
-        color_discrete_map={"Yes": "#E45756", "No": "#2474B5"},
-        labels={"plan_type": "Plan Type", "count": "Customer Count", "churn": "Churn Status"},
+        color_discrete_map=CHURN_COLORS,
+        labels={"plan_type": "Plan Type", "count": "Customers", "churn": "Churn"},
         title="Customer Churn by Plan Type",
     )
+    fig.update_traces(marker_cornerradius=7)
+    fig.update_layout(bargap=0.26, bargroupgap=0.10)
+    return fig
 
 
 def complaints_analysis(data):
@@ -112,14 +158,20 @@ def complaints_analysis(data):
     if data["dataset_type"].nunique() > 1:
         group_columns.insert(0, "dataset_type")
     counts = data.groupby(group_columns, observed=True).size().reset_index(name="customer_count")
-    figure = px.bar(
-        counts, x="complaints", y="customer_count", color="churn", barmode="group",
+    fig = px.bar(
+        counts,
+        x="complaints",
+        y="customer_count",
+        color="churn",
+        barmode="group",
         facet_col="dataset_type" if data["dataset_type"].nunique() > 1 else None,
-        color_discrete_map={"Yes": "#E45756", "No": "#2474B5"},
-        labels={"complaints": "Number of Complaints", "customer_count": "Customer Count", "churn": "Churn Status"},
+        color_discrete_map=CHURN_COLORS,
+        labels={"complaints": "Number of Complaints", "customer_count": "Customers", "churn": "Churn"},
         title="Customer Complaints vs Churn",
     )
-    return figure
+    fig.update_traces(marker_cornerradius=6)
+    fig.update_layout(bargap=0.22, bargroupgap=0.08)
+    return fig
 
 
 def network_quality_analysis(data):
@@ -128,13 +180,49 @@ def network_quality_analysis(data):
     if data["dataset_type"].nunique() > 1:
         group_columns.insert(0, "dataset_type")
     counts = data.groupby(group_columns, observed=True).size().reset_index(name="customer_count")
-    return px.bar(
-        counts, x="network_quality", y="customer_count", color="churn", barmode="group",
+    fig = px.bar(
+        counts,
+        x="network_quality",
+        y="customer_count",
+        color="churn",
+        barmode="group",
         facet_col="dataset_type" if data["dataset_type"].nunique() > 1 else None,
-        color_discrete_map={"Yes": "#E45756", "No": "#2474B5"},
-        labels={"network_quality": "Network Quality", "customer_count": "Customer Count", "churn": "Churn Status"},
+        color_discrete_map=CHURN_COLORS,
+        labels={"network_quality": "Network Quality", "customer_count": "Customers", "churn": "Churn"},
         title="Network Quality vs Customer Churn",
     )
+    fig.update_traces(marker_cornerradius=7)
+    fig.update_layout(bargap=0.26, bargroupgap=0.10)
+    return fig
+
+
+def churn_risk_gauge(probability: float):
+    """Build a clean, warm-editorial radial churn probability gauge."""
+    pct = round(float(probability) * 100.0, 1)
+    bar_color = "#E07A5F" if pct >= 60 else ("#D4B483" if pct >= 40 else "#5BA8A0")
+    fig = go.Figure(
+        go.Indicator(
+            mode="gauge+number",
+            value=pct,
+            number={"suffix": "%", "font": {"size": 42, "color": "#F7F3EC", "family": "Fraunces, Georgia, serif"}},
+            title={"text": "ESTIMATED CHURN PROBABILITY", "font": {"size": 11, "color": "#B8B0A4", "family": "JetBrains Mono"}},
+            gauge={
+                "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#544F47", "tickfont": {"color": "#B8B0A4"}},
+                "bar": {"color": bar_color, "thickness": 0.28},
+                "bgcolor": "#2B2824",
+                "borderwidth": 1,
+                "bordercolor": "#423E38",
+                "steps": [
+                    {"range": [0, 40], "color": "rgba(91, 168, 160, 0.16)"},
+                    {"range": [40, 65], "color": "rgba(212, 180, 131, 0.16)"},
+                    {"range": [65, 100], "color": "rgba(224, 122, 95, 0.18)"},
+                ],
+                "threshold": {"line": {"color": "#F7F3EC", "width": 2}, "thickness": 0.82, "value": 50},
+            },
+        )
+    )
+    fig.update_layout(height=275, margin=dict(l=24, r=24, t=54, b=12))
+    return fig
 
 
 def comparison_summary(original, synthetic):
@@ -157,23 +245,65 @@ def churn_rate_comparison(original, synthetic):
     rows = []
     for name, data in [(DATASET_ORIGINAL, original), (DATASET_SYNTHETIC, synthetic)]:
         rows.append({"Dataset": name, "Churn Percentage": data["churn"].eq("Yes").mean() * 100})
-    return px.bar(rows, x="Dataset", y="Churn Percentage", color="Dataset", text_auto=".1f", title="Churn Rate Comparison", color_discrete_map={DATASET_ORIGINAL: "#46515C", DATASET_SYNTHETIC: "#2474B5"})
+    fig = px.bar(
+        rows,
+        x="Dataset",
+        y="Churn Percentage",
+        color="Dataset",
+        text_auto=".1f",
+        title="Churn Rate Comparison (%)",
+        color_discrete_map=DATASET_COLORS,
+    )
+    fig.update_traces(marker_cornerradius=8, textposition="outside", textfont=dict(color="#F7F3EC"))
+    fig.update_layout(bargap=0.45, showlegend=False)
+    return fig
 
 
 def recharge_comparison(original, synthetic):
     """Plot monthly recharge distributions for both datasets."""
     data = pd.concat([original, synthetic], ignore_index=True)
-    return px.box(data, x="dataset_type", y="monthly_recharge", color="dataset_type", points="outliers", title="Monthly Recharge Distribution Comparison", labels={"dataset_type": "Dataset", "monthly_recharge": "Monthly Recharge (₹)"}, color_discrete_map={DATASET_ORIGINAL: "#46515C", DATASET_SYNTHETIC: "#2474B5"})
+    return px.box(
+        data,
+        x="dataset_type",
+        y="monthly_recharge",
+        color="dataset_type",
+        points="outliers",
+        title="Monthly Recharge Distribution Comparison",
+        labels={"dataset_type": "Dataset", "monthly_recharge": "Monthly Recharge (₹)"},
+        color_discrete_map=DATASET_COLORS,
+    )
 
 
 def usage_comparison(original, synthetic):
     """Plot internet usage distributions for both datasets."""
     data = pd.concat([original, synthetic], ignore_index=True)
-    return px.histogram(data, x="internet_usage_gb", color="dataset_type", barmode="overlay", opacity=0.65, nbins=30, title="Internet Usage Distribution Comparison", labels={"dataset_type": "Dataset", "internet_usage_gb": "Internet Usage (GB)", "count": "Customer Count"}, color_discrete_map={DATASET_ORIGINAL: "#46515C", DATASET_SYNTHETIC: "#2474B5"})
+    return px.histogram(
+        data,
+        x="internet_usage_gb",
+        color="dataset_type",
+        barmode="overlay",
+        opacity=0.72,
+        nbins=28,
+        title="Internet Usage Distribution Comparison",
+        labels={"dataset_type": "Dataset", "internet_usage_gb": "Internet Usage (GB)", "count": "Customers"},
+        color_discrete_map=DATASET_COLORS,
+    )
 
 
 def network_quality_comparison(original, synthetic):
-    """Compare network-quality counts without merging distinct labels."""
+    """Compare network-quality counts across datasets."""
     data = pd.concat([original, synthetic], ignore_index=True)
     counts = data.groupby(["dataset_type", "network_quality"], observed=True).size().reset_index(name="customer_count")
-    return px.bar(counts, x="network_quality", y="customer_count", color="dataset_type", barmode="group", title="Network Quality Distribution Comparison", labels={"dataset_type": "Dataset", "network_quality": "Network Quality", "customer_count": "Customer Count"}, color_discrete_map={DATASET_ORIGINAL: "#46515C", DATASET_SYNTHETIC: "#2474B5"})
+    fig = px.bar(
+        counts,
+        x="network_quality",
+        y="customer_count",
+        color="dataset_type",
+        barmode="group",
+        title="Network Quality Distribution Comparison",
+        labels={"dataset_type": "Dataset", "network_quality": "Network Quality", "customer_count": "Customers"},
+        color_discrete_map=DATASET_COLORS,
+    )
+    fig.update_traces(marker_cornerradius=7)
+    fig.update_layout(bargap=0.26, bargroupgap=0.10)
+    return fig

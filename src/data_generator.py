@@ -1,8 +1,9 @@
-"""Generate 5,000 realistic, reproducible telecom customer records.
+"""Generate realistic, reproducible telecom customer records of any size.
 
-Run from the project folder with: python -m src.data_generator
+Run from the project folder with: python -m src.data_generator --rows 10000
 The generated data is simulated for learning and is not real customer data.
 """
+import argparse
 from pathlib import Path
 import sys
 
@@ -11,18 +12,33 @@ import pandas as pd
 
 CUSTOMER_COUNT = 5_000
 RANDOM_SEED = 42
+TARGET_CHURN_RATE = 0.29
 OUTPUT_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "telecom_customers.csv"
 
 
-def generate_customer_data(customer_count=CUSTOMER_COUNT, seed=RANDOM_SEED):
-    """Simulate telecom features with sensible links between customer behavior."""
-    if customer_count != CUSTOMER_COUNT:
-        raise ValueError(f"This project generator creates exactly {CUSTOMER_COUNT:,} records.")
+def generate_customer_data(customer_count=CUSTOMER_COUNT, seed=RANDOM_SEED, demographic_seed=None):
+    """Simulate telecom features with sensible links between customer behavior.
+
+    Supports arbitrary cohort sizes (e.g., 100, 5,000, 10,000, 50,000+) and
+    optional live demographic calibration from an external public API.
+    """
+    customer_count = int(customer_count)
+    if customer_count < 10 or customer_count > 200_000:
+        raise ValueError("customer_count must be between 10 and 200,000.")
     rng = np.random.default_rng(seed)
 
+    age_mean = float(demographic_seed.get("age_mean", 36.0)) if demographic_seed else 36.0
+    age_std = float(demographic_seed.get("age_std", 12.0)) if demographic_seed else 12.0
+    female_ratio = float(demographic_seed.get("female_ratio", 0.48)) if demographic_seed else 0.48
+    female_ratio = max(0.25, min(0.73, female_ratio))
+    male_ratio = max(0.25, 0.98 - female_ratio)
+    other_ratio = max(0.01, 1.0 - female_ratio - male_ratio)
+    gender_probs = np.array([female_ratio, male_ratio, other_ratio], dtype=float)
+    gender_probs = gender_probs / gender_probs.sum()
+
     plan_type = rng.choice(["Basic", "Standard", "Premium"], customer_count, p=[0.30, 0.50, 0.20])
-    age = np.clip(np.rint(rng.normal(36, 12, customer_count)), 18, 80).astype(int)
-    gender = rng.choice(["Female", "Male", "Other"], customer_count, p=[0.48, 0.50, 0.02])
+    age = np.clip(np.rint(rng.normal(age_mean, age_std, customer_count)), 18, 80).astype(int)
+    gender = rng.choice(["Female", "Male", "Other"], customer_count, p=gender_probs)
     customer_tenure = np.clip(np.rint(rng.gamma(2.4, 13, customer_count)), 1, 120).astype(int)
 
     # Plan type affects both recharge and typical internet usage.
@@ -52,7 +68,7 @@ def generate_customer_data(customer_count=CUSTOMER_COUNT, seed=RANDOM_SEED):
     ).astype(int)
 
     # Churn risk rises with service problems, support contacts, payment delays,
-    # and short tenure. Select exactly 1,450 higher-risk customers for 29% churn.
+    # and short tenure. Select ~29% higher-risk customers (1,450 for 5,000 rows).
     churn_risk = (
         complaints * 1.4
         + customer_support_calls * 0.45
@@ -62,8 +78,9 @@ def generate_customer_data(customer_count=CUSTOMER_COUNT, seed=RANDOM_SEED):
         + (plan_type == "Basic") * 0.25
         + rng.normal(0, 1.0, customer_count)
     )
+    churn_target_count = max(1, min(customer_count - 1, int(round(customer_count * TARGET_CHURN_RATE))))
     churn_status = np.full(customer_count, "No", dtype=object)
-    churn_status[np.argpartition(churn_risk, -1450)[-1450:]] = "Yes"
+    churn_status[np.argpartition(churn_risk, -churn_target_count)[-churn_target_count:]] = "Yes"
 
     return pd.DataFrame({
         "customer_id": [f"CT{i:06d}" for i in range(1, customer_count + 1)],
@@ -82,22 +99,27 @@ def generate_customer_data(customer_count=CUSTOMER_COUNT, seed=RANDOM_SEED):
     })
 
 
-def main():
+def main(args=None):
     """Generate the raw CSV and print basic summary statistics."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="Generate simulated telecom customer records.")
+    parser.add_argument("--rows", type=int, default=CUSTOMER_COUNT, help="Number of records to generate.")
+    parser.add_argument("--seed", type=int, default=RANDOM_SEED, help="Random seed.")
+    options = parser.parse_args(args)
+
     print("=" * 40)
     print("   TELECOM CUSTOMER DATA GENERATOR")
     print("=" * 40)
-    print("\nGenerating customer data...\n")
+    print(f"\nGenerating {options.rows:,} customer records...\n")
 
-    data = generate_customer_data()
+    data = generate_customer_data(customer_count=options.rows, seed=options.seed)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     data.to_csv(OUTPUT_PATH, index=False)
     churn_counts = data["churn"].value_counts()
 
     print("Dataset generated successfully!\n")
-    print(f"Total Customers: {len(data)}\n")
+    print(f"Total Customers: {len(data):,}\n")
     print(f"Total Columns: {len(data.columns)}\n")
     print("Churn Distribution:")
     print(f"Yes: {churn_counts.get('Yes', 0)}")

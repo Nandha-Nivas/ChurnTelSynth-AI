@@ -392,22 +392,89 @@ def _comparison_long_frame(report, column):
     return pd.DataFrame(rows)
 
 
+def _pretty_label(name: str) -> str:
+    """Format snake_case feature names into clean readable axis titles."""
+    return name.replace("_", " ").title().replace("Gb", "(GB)")
+
+
 def build_ks_chart(report):
-    """Create an interactive KS statistic comparison chart."""
-    frame = pd.DataFrame([{"Feature": name, "KS Statistic": value["statistic"]} for name, value in report["ks_statistics"].items()])
-    return px.bar(frame, x="Feature", y="KS Statistic", title="Numerical Distribution Similarity (KS Statistic)", color="KS Statistic", color_continuous_scale="Blues", labels={"Feature": "Numerical Feature"})
+    """Create a refined, rounded KS statistic bar chart blended with the editorial palette."""
+    frame = pd.DataFrame([
+        {"Feature": _pretty_label(name), "KS Statistic": value["statistic"]}
+        for name, value in report["ks_statistics"].items()
+    ]).sort_values("KS Statistic", ascending=True)
+    fig = px.bar(
+        frame,
+        x="KS Statistic",
+        y="Feature",
+        orientation="h",
+        text_auto=".3f",
+        title="Numerical Distribution Similarity (KS Statistic · Lower is Closer)",
+        color="KS Statistic",
+        color_continuous_scale=["#5BA8A0", "#9FB8AD", "#D4B483", "#E07A5F"],
+        labels={"Feature": "", "KS Statistic": "KS Distance"},
+    )
+    fig.update_traces(
+        marker_cornerradius=7,
+        textposition="outside",
+        textfont=dict(color="#F7F3EC", size=11),
+        cliponaxis=False,
+    )
+    fig.update_layout(
+        height=390,
+        bargap=0.28,
+        coloraxis_colorbar=dict(title="KS", thickness=12, len=0.75),
+        xaxis=dict(range=[0, max(frame["KS Statistic"].max() * 1.18, 0.36)]),
+    )
+    return fig
 
 
 def build_categorical_chart(report, column):
-    """Create a grouped percentage chart for one categorical feature."""
+    """Create a grouped percentage chart for one categorical feature with rounded bars."""
     frame = _comparison_long_frame(report, column)
-    return px.bar(frame, x="Category", y="Percentage", color="Dataset", barmode="group", title=f"{column.replace('_', ' ').title()} Distribution Comparison", color_discrete_map={DATASET_NAMES["original"]: "#46515C", DATASET_NAMES["synthetic"]: "#2474B5"})
+    fig = px.bar(
+        frame,
+        x="Category",
+        y="Percentage",
+        color="Dataset",
+        barmode="group",
+        text_auto=".1f",
+        title=f"{_pretty_label(column)} Distribution Comparison (%)",
+        color_discrete_map={DATASET_NAMES["original"]: "#7C98B6", DATASET_NAMES["synthetic"]: "#D4B483"},
+    )
+    fig.update_traces(marker_cornerradius=7, textposition="outside", textfont=dict(color="#F7F3EC", size=10.5))
+    fig.update_layout(bargap=0.28, bargroupgap=0.10, yaxis=dict(range=[0, max(frame["Percentage"].max() * 1.18, 20)]))
+    return fig
 
 
 def build_correlation_heatmap(correlation_data, title):
-    """Create a labeled Plotly heatmap from a correlation matrix dictionary."""
+    """Create a refined, annotated Plotly heatmap blended with dark charcoal surfaces."""
     frame = pd.DataFrame(correlation_data)
-    return go.Figure(go.Heatmap(z=frame.to_numpy(), x=frame.columns, y=frame.index, zmin=-1, zmax=1, colorscale="RdBu", colorbar={"title": "Pearson r"})).update_layout(title=title)
+    pretty_cols = [_pretty_label(str(c)) for c in frame.columns]
+    pretty_idx = [_pretty_label(str(i)) for i in frame.index]
+    z_vals = frame.to_numpy()
+    fig = go.Figure(
+        go.Heatmap(
+            z=z_vals,
+            x=pretty_cols,
+            y=pretty_idx,
+            zmin=-1,
+            zmax=1,
+            text=np.round(z_vals, 2),
+            texttemplate="%{text}",
+            textfont=dict(size=9.5, color="#F7F3EC"),
+            colorscale=[
+                [0.0, "#4B7B9D"],
+                [0.5, "#262420"],
+                [1.0, "#D4A373"],
+            ],
+            colorbar={"title": "r", "thickness": 12},
+            xgap=2,
+            ygap=2,
+        )
+    )
+    fig.update_layout(title=title, height=430)
+    return fig
 
 
 def build_churn_comparison_chart(report):
@@ -417,13 +484,38 @@ def build_churn_comparison_chart(report):
         for key in ["original", "synthetic"]
         for status, count in [("Yes", report["churn_distribution"][key]["yes_count"]), ("No", report["churn_distribution"][key]["no_count"])]
     ]
-    return px.bar(pd.DataFrame(rows), x="Dataset", y="Percentage", color="Churn Status", barmode="group", title="Churn Distribution Comparison", color_discrete_map={"Yes": "#E45756", "No": "#2474B5"}, labels={"Percentage": "Customers (%)"})
+    fig = px.bar(
+        pd.DataFrame(rows),
+        x="Dataset",
+        y="Percentage",
+        color="Churn Status",
+        barmode="group",
+        text_auto=".1f",
+        title="Churn Distribution Comparison (%)",
+        color_discrete_map={"Yes": "#E07A5F", "No": "#5BA8A0"},
+        labels={"Percentage": "Customers (%)"},
+    )
+    fig.update_traces(marker_cornerradius=7, textposition="outside", textfont=dict(color="#F7F3EC"))
+    fig.update_layout(bargap=0.35, bargroupgap=0.12, yaxis=dict(range=[0, 88]))
+    return fig
 
 
 def build_churn_group_chart(report, group_column):
     """Plot observed churn percentages by plan, network, or complaint count."""
     frame = pd.DataFrame(report["churn_rates_by_group"][group_column])
-    return px.bar(frame, x="Group", y="Churn Percentage", color="Dataset", barmode="group", title=f"Observed Churn Rate by {group_column.replace('_', ' ').title()}", color_discrete_map={DATASET_NAMES["original"]: "#46515C", DATASET_NAMES["synthetic"]: "#2474B5"})
+    fig = px.bar(
+        frame,
+        x="Group",
+        y="Churn Percentage",
+        color="Dataset",
+        barmode="group",
+        text_auto=".1f",
+        title=f"Observed Churn Rate by {_pretty_label(group_column)} (%)",
+        color_discrete_map={DATASET_NAMES["original"]: "#7C98B6", DATASET_NAMES["synthetic"]: "#D4B483"},
+    )
+    fig.update_traces(marker_cornerradius=7, textposition="outside", textfont=dict(color="#F7F3EC", size=10))
+    fig.update_layout(bargap=0.25, bargroupgap=0.10, yaxis=dict(range=[0, min(115, max(frame["Churn Percentage"].max() * 1.18, 25))]))
+    return fig
 
 
 def build_prediction_metrics_chart(report):
@@ -435,7 +527,20 @@ def build_prediction_metrics_chart(report):
             {"Metric": metric.replace("_", " ").title(), "Dataset": "Original Test", "Score": metrics[metric]["original_test"]},
             {"Metric": metric.replace("_", " ").title(), "Dataset": "Synthetic (Exploratory)", "Score": metrics[metric]["synthetic_exploratory"]},
         ])
-    return px.bar(pd.DataFrame(rows), x="Metric", y="Score", color="Dataset", barmode="group", title="Churn Prediction Performance Comparison", color_discrete_map={"Original Test": "#46515C", "Synthetic (Exploratory)": "#2474B5"}, range_y=[0, 1])
+    fig = px.bar(
+        pd.DataFrame(rows),
+        x="Metric",
+        y="Score",
+        color="Dataset",
+        barmode="group",
+        text_auto=".2f",
+        title="Churn Prediction Performance Comparison",
+        color_discrete_map={"Original Test": "#7C98B6", "Synthetic (Exploratory)": "#D4B483"},
+        range_y=[0, 1.08],
+    )
+    fig.update_traces(marker_cornerradius=7, textposition="outside", textfont=dict(color="#F7F3EC"))
+    fig.update_layout(bargap=0.30, bargroupgap=0.10)
+    return fig
 
 
 def build_numeric_distribution_chart(original, synthetic, column):
@@ -445,7 +550,19 @@ def build_numeric_distribution_chart(original, synthetic, column):
     synthetic_frame = synthetic[[column]].copy()
     synthetic_frame["Dataset"] = DATASET_NAMES["synthetic"]
     frame = pd.concat([original_frame, synthetic_frame], ignore_index=True)
-    return px.histogram(frame, x=column, color="Dataset", barmode="overlay", opacity=0.62, nbins=30, title=f"{column.replace('_', ' ').title()} Distribution Comparison", color_discrete_map={DATASET_NAMES["original"]: "#46515C", DATASET_NAMES["synthetic"]: "#2474B5"})
+    fig = px.histogram(
+        frame,
+        x=column,
+        color="Dataset",
+        barmode="overlay",
+        opacity=0.70,
+        nbins=28,
+        title=f"{_pretty_label(column)} Distribution Comparison",
+        labels={column: _pretty_label(column), "count": "Customers"},
+        color_discrete_map={DATASET_NAMES["original"]: "#7C98B6", DATASET_NAMES["synthetic"]: "#D4B483"},
+    )
+    fig.update_traces(marker_line_width=0.5, marker_line_color="rgba(26,25,23,0.45)")
+    return fig
 
 
 def run_evaluation():

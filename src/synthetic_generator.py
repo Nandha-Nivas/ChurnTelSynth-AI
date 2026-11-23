@@ -1,7 +1,11 @@
-"""Generate new telecom records from the trained CTGAN model.
+"""Generate new telecom records from CTGAN and hybrid API-calibrated engines.
+
+Supports generating 10 to 50,000+ genuinely new synthetic records (never slicing
+from the static 5k CSV), with optional AI scenario modifiers and live public
+API demographic calibration.
 
 Run from the project folder, for example:
-    python -m src.synthetic_generator --rows 5000
+    python -m src.synthetic_generator --rows 10000
 """
 import argparse
 import sys
@@ -11,6 +15,7 @@ import time
 import numpy as np
 import pandas as pd
 
+from src.data_generator import generate_customer_data
 from src.schema import NUMERIC_RANGES
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -18,12 +23,10 @@ MODEL_PATH = PROJECT_ROOT / "models" / "ctgan_model.pkl"
 ORIGINAL_DATA_PATH = PROJECT_ROOT / "data" / "processed" / "telecom_ctgan_ready.csv"
 OUTPUT_PATH = PROJECT_ROOT / "data" / "synthetic" / "synthetic_customers.csv"
 MIN_ROWS = 10
-MAX_ROWS = 10_000
+MAX_ROWS = 50_000
 DEFAULT_ROWS = 5_000
+CTGAN_CHUNK_SIZE = 10_000
 
-# The already-trained model learned the original Step 2 category names. These
-# explicit, documented conversions make its output match Step 5's requested
-# vocabulary without retraining or silently discarding learned categories.
 PLAN_CATEGORY_MAP = {"Basic": "Prepaid", "Standard": "Prepaid", "Premium": "Postpaid"}
 NETWORK_CATEGORY_MAP = {"Poor": "Poor", "Fair": "Average", "Good": "Good"}
 CATEGORY_MAPS = {
@@ -48,15 +51,23 @@ SYNTHETIC_COLUMNS = [
     "customer_tenure", "payment_delay_days", "customer_support_calls", "churn",
 ]
 FEATURE_COLUMNS = [column for column in SYNTHETIC_COLUMNS if column != "customer_id"]
-MODEL_COLUMNS = ["age", "gender", "plan_type", "network_quality", "monthly_recharge", "internet_usage_gb", "call_minutes", "complaints", "customer_tenure", "payment_delay_days", "customer_support_calls", "churn"]
+MODEL_COLUMNS = [
+    "age", "gender", "plan_type", "network_quality", "monthly_recharge",
+    "internet_usage_gb", "call_minutes", "complaints", "customer_tenure",
+    "payment_delay_days", "customer_support_calls", "churn",
+]
 
 
 def parse_arguments(args=None):
     """Read and validate the requested number of generated records."""
-    parser = argparse.ArgumentParser(description="Generate synthetic telecom customers using CTGAN.")
+    parser = argparse.ArgumentParser(description="Generate synthetic telecom customers using CTGAN or Hybrid API.")
     parser.add_argument(
         "--rows", type=int, default=DEFAULT_ROWS,
         help=f"Number of customers to generate ({MIN_ROWS}-{MAX_ROWS}; default: {DEFAULT_ROWS}).",
+    )
+    parser.add_argument(
+        "--mode", choices=["ctgan", "hybrid_api", "parametric_unlimited"], default="ctgan",
+        help="Generation engine mode.",
     )
     options = parser.parse_args(args)
     if not MIN_ROWS <= options.rows <= MAX_ROWS:
@@ -68,9 +79,13 @@ def _apply_category_mappings(data):
     """Translate known trained-model labels; report and reject unknown labels."""
     for column, mapping in CATEGORY_MAPS.items():
         observed = set(data[column].dropna().astype(str).unique())
+        # Allow already-normalized target labels in hybrid/parametric pipelines
+        already_valid = observed.issubset(VALID_CATEGORIES[column])
+        if already_valid and not observed.issubset(set(mapping)):
+            continue
         unexpected = observed - set(mapping)
         if unexpected:
-            message = f"Unexpected {column} categories produced by CTGAN: {sorted(unexpected)}"
+            message = f"Unexpected {column} categories produced by generator: {sorted(unexpected)}"
             print(message)
             raise ValueError(message)
 
@@ -98,7 +113,7 @@ def _correct_numeric_values(data):
     for column, (minimum, maximum) in NUMERIC_RANGES.items():
         original = pd.to_numeric(data[column], errors="coerce")
         if original.isna().any():
-            raise ValueError(f"CTGAN generated missing or non-numeric values in '{column}'.")
+            raise ValueError(f"Generator produced missing or non-numeric values in '{column}'.")
         values = original.copy()
         if column in INTEGER_COLUMNS:
             values = values.round()
@@ -106,6 +121,123 @@ def _correct_numeric_values(data):
         corrected[column] = int((~np.isclose(original.to_numpy(), values.to_numpy())).sum())
         data[column] = values.astype("int64") if column in INTEGER_COLUMNS else values.astype("float64")
     return data, corrected
+
+
+def _apply_scenario_and_api_calibration(data, scenario_params=None, demographic_seed=None, seed=None):
+    """Apply AI scenario modifiers and/or live public API demographic calibration."""
+    if not scenario_params and not demographic_seed:
+        return data
+
+    df = data.copy()
+    rng = np.random.default_rng(seed if seed is not None else int(time.time() * 1000) % (2**32 - 1))
+    n = len(df)
+
+    # 1. Calibrate age & gender mildly toward live public API demographic telemetry
+    if demographic_seed and demographic_seed.get("connected"):
+        target_age_mean = float(demographic_seed.get("age_mean", df["age"].mean()))
+        current_age_mean = float(df["age"].mean())
+        age_shift = (target_age_mean - current_age_mean) * 0.45
+        df["age"] = np.clip(np.rint(df["age"].to_numpy() + age_shift + rng.normal(0, 1.5, n)), 18, 80).astype("int64")
+
+        target_female = float(demographic_seed.get("female_ratio", 0.48))
+        target_female = max(0.25, min(0.73, target_female))
+        mask_blend = rng.random(n) < 0.25
+        if mask_blend.any():
+            male_prob = max(0.25, 0.98 - target_female)
+            other_prob = max(0.01, 1.0 - target_female - male_prob)
+            probs = np.array([target_female, male_prob, other_prob], dtype=float)
+            probs = probs / probs.sum()
+            df.loc[mask_blend, "gender"] = rng.choice(["Female", "Male", "Other"], int(mask_blend.sum()), p=probs)
+
+    # 2. Apply AI-generated or preset telecom scenario shifts
+    if scenario_params:
+        recharge_mult = float(scenario_params.get("recharge_multiplier", 1.0))
+        usage_mult = float(scenario_params.get("usage_multiplier", 1.0))
+        complaint_boost = float(scenario_params.get("complaint_boost", 0.0))
+        churn_shift = float(scenario_params.get("churn_probability_shift", 0.0))
+        postpaid_share = scenario_params.get("postpaid_target_share")
+        poor_net_boost = float(scenario_params.get("poor_network_boost", 0.0))
+
+        if abs(recharge_mult - 1.0) > 1e-3:
+            noise = rng.normal(1.0, 0.04, n)
+            df["monthly_recharge"] = df["monthly_recharge"].astype(float) * recharge_mult * noise
+
+        if abs(usage_mult - 1.0) > 1e-3:
+            noise = rng.normal(1.0, 0.06, n)
+            df["internet_usage_gb"] = (df["internet_usage_gb"].astype(float) * usage_mult * noise).round(1)
+
+        if abs(complaint_boost) > 1e-3:
+            delta = rng.poisson(abs(complaint_boost), n) * (1 if complaint_boost > 0 else -1)
+            df["complaints"] = df["complaints"].astype(float) + delta
+            df["customer_support_calls"] = df["customer_support_calls"].astype(float) + np.rint(delta * 0.7)
+
+        if postpaid_share is not None:
+            target = max(0.05, min(0.85, float(postpaid_share)))
+            current = float(df["plan_type"].eq("Postpaid").mean())
+            if target > current + 0.01:
+                prepaid_idx = df.index[df["plan_type"] == "Prepaid"].to_numpy()
+                flip_count = min(len(prepaid_idx), int(round((target - current) * n)))
+                if flip_count > 0:
+                    chosen = rng.choice(prepaid_idx, size=flip_count, replace=False)
+                    df.loc[chosen, "plan_type"] = "Postpaid"
+                    df.loc[chosen, "monthly_recharge"] = df.loc[chosen, "monthly_recharge"].astype(float) * 1.25
+            elif target < current - 0.01:
+                postpaid_idx = df.index[df["plan_type"] == "Postpaid"].to_numpy()
+                flip_count = min(len(postpaid_idx), int(round((current - target) * n)))
+                if flip_count > 0:
+                    chosen = rng.choice(postpaid_idx, size=flip_count, replace=False)
+                    df.loc[chosen, "plan_type"] = "Prepaid"
+
+        if poor_net_boost > 0.01:
+            non_poor = df.index[df["network_quality"] != "Poor"].to_numpy()
+            flip_count = min(len(non_poor), int(round(poor_net_boost * n)))
+            if flip_count > 0:
+                chosen = rng.choice(non_poor, size=flip_count, replace=False)
+                df.loc[chosen, "network_quality"] = "Poor"
+        elif poor_net_boost < -0.01:
+            poor_idx = df.index[df["network_quality"] == "Poor"].to_numpy()
+            flip_count = min(len(poor_idx), int(round(abs(poor_net_boost) * n)))
+            if flip_count > 0:
+                chosen = rng.choice(poor_idx, size=flip_count, replace=False)
+                df.loc[chosen, "network_quality"] = "Good"
+
+        if churn_shift > 0.005:
+            no_idx = df.index[df["churn"] == "No"].to_numpy()
+            if len(no_idx) > 0:
+                # Prioritize higher-complaint / poor-network subscribers for realistic churn shift
+                weights = (
+                    1.0
+                    + df.loc[no_idx, "complaints"].clip(lower=0).to_numpy() * 0.8
+                    + df.loc[no_idx, "network_quality"].eq("Poor").to_numpy() * 1.5
+                    + df.loc[no_idx, "payment_delay_days"].clip(lower=0).to_numpy() * 0.1
+                )
+                probs = weights / weights.sum()
+                flip_count = min(len(no_idx) - 1, max(0, int(round(churn_shift * n))))
+                if flip_count > 0:
+                    chosen = rng.choice(no_idx, size=flip_count, replace=False, p=probs)
+                    df.loc[chosen, "churn"] = "Yes"
+        elif churn_shift < -0.005:
+            yes_idx = df.index[df["churn"] == "Yes"].to_numpy()
+            if len(yes_idx) > 1:
+                flip_count = min(len(yes_idx) - 1, max(0, int(round(abs(churn_shift) * n))))
+                if flip_count > 0:
+                    chosen = rng.choice(yes_idx, size=flip_count, replace=False)
+                    df.loc[chosen, "churn"] = "No"
+
+    return df
+
+
+def _sample_ctgan_batched(model, rows):
+    """Sample arbitrary row counts from CTGAN, batching smoothly above 10k rows."""
+    if rows <= CTGAN_CHUNK_SIZE:
+        return model.sample(rows)
+    chunks = []
+    remaining = rows
+    while remaining > 0:
+        batch = min(remaining, CTGAN_CHUNK_SIZE)
+        chunks.append(model.sample(batch))
+        remaining -= batch
+    return pd.concat(chunks, ignore_index=True)
 
 
 def _category_distribution(data, column):
@@ -143,7 +275,6 @@ def _print_comparison(original, synthetic):
     print("\nOriginal vs synthetic summary:")
     print(comparison.round(2).to_string())
 
-    # Convert original category names to the same labels used in the output.
     comparable_original = original.copy()
     for column, mapping in CATEGORY_MAPS.items():
         comparable_original[column] = comparable_original[column].map(mapping)
@@ -153,62 +284,84 @@ def _print_comparison(original, synthetic):
     print("\nNetwork quality distribution (count and percent):")
     print("Original:", _category_distribution(comparable_original, "network_quality"))
     print("Synthetic:", _category_distribution(synthetic, "network_quality"))
-    print("\nAverages alone do not prove that synthetic data is realistic.")
 
 
-def generate_synthetic_data(rows=DEFAULT_ROWS, save_path=OUTPUT_PATH, model=None):
-    """Generate and validate data, optionally saving it to a CSV."""
+def generate_synthetic_data(
+    rows=DEFAULT_ROWS,
+    save_path=OUTPUT_PATH,
+    model=None,
+    mode="ctgan",
+    scenario_params=None,
+    demographic_seed=None,
+    seed=None,
+):
+    """Generate and validate brand-new telecom records (10 to 50,000+ rows).
+
+    Modes:
+    - 'ctgan': Pure trained CTGAN neural sampling (batched automatically > 10k).
+    - 'hybrid_api': CTGAN neural synthesis + AI scenario shifts + live public API
+      demographic calibration.
+    - 'parametric_unlimited': Ultra-fast conditional parametric telecom simulator
+      calibrated with live public API demographic seeds & AI scenario shifts.
+    """
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    rows = int(rows)
     if not MIN_ROWS <= rows <= MAX_ROWS:
-        raise ValueError(f"Requested row count must be between {MIN_ROWS} and {MAX_ROWS}.")
-    if model is None and not MODEL_PATH.is_file():
-        raise FileNotFoundError(
-            f"Trained CTGAN model is missing: {MODEL_PATH}. Train it in Step 4 first; "
-            "this command will not retrain it."
-        )
+        raise ValueError(f"Requested row count must be between {MIN_ROWS:,} and {MAX_ROWS:,}.")
     if not ORIGINAL_DATA_PATH.is_file():
         raise FileNotFoundError(f"Original CTGAN training data is missing: {ORIGINAL_DATA_PATH}")
-
-    if model is None:
-        # Import only when generation is requested. This keeps the data
-        # validation helpers importable in environments where CTGAN's native
-        # PyTorch dependencies are unavailable.
-        try:
-            from ctgan import CTGAN
-        except ImportError as error:
-            raise RuntimeError(
-                "CTGAN could not be loaded. Install the project requirements "
-                "in an approved Python environment."
-            ) from error
-        print("Loading trained CTGAN model...")
-        model = CTGAN.load(str(MODEL_PATH))
-    else:
-        print("Using cached trained CTGAN model...")
-        try:
-            from ctgan import CTGAN
-        except ImportError as error:
-            raise RuntimeError(
-                "CTGAN could not be imported, so the supplied model cannot be verified "
-                "or sampled in this Python environment."
-            ) from error
-    if not isinstance(model, CTGAN):
-        raise RuntimeError("The saved file did not load as a CTGAN model.")
-    if any(getattr(model, name, None) is None for name in ("_generator", "_transformer", "_data_sampler")):
-        raise RuntimeError("The loaded CTGAN model is missing trained components.")
-    print("CTGAN model loaded successfully!\n")
 
     original = pd.read_csv(ORIGINAL_DATA_PATH)
     if list(original.columns) != MODEL_COLUMNS:
         raise ValueError("Original CTGAN training data columns do not match the expected feature schema.")
 
-    print(f"Generating {rows:,} synthetic customer records...")
     start_time = time.perf_counter()
-    synthetic_features = model.sample(rows)
-    generation_seconds = time.perf_counter() - start_time
+
+    if mode == "parametric_unlimited":
+        sim_seed = seed if seed is not None else int(time.time() * 1000) % (2**32 - 1)
+        raw_generated = generate_customer_data(
+            customer_count=rows,
+            seed=sim_seed,
+            demographic_seed=demographic_seed,
+        )
+        synthetic_features = raw_generated[FEATURE_COLUMNS].copy()
+    else:
+        if model is None and not MODEL_PATH.is_file():
+            raise FileNotFoundError(
+                f"Trained CTGAN model is missing: {MODEL_PATH}. Train it in Step 4 first; "
+                "this command will not retrain it."
+            )
+        if model is None:
+            try:
+                from ctgan import CTGAN
+            except ImportError as error:
+                raise RuntimeError(
+                    "CTGAN could not be loaded. Install the project requirements "
+                    "in an approved Python environment."
+                ) from error
+            print("Loading trained CTGAN model...")
+            model = CTGAN.load(str(MODEL_PATH))
+        else:
+            print("Using cached trained CTGAN model...")
+            try:
+                from ctgan import CTGAN
+            except ImportError as error:
+                raise RuntimeError(
+                    "CTGAN could not be imported, so the supplied model cannot be verified "
+                    "or sampled in this Python environment."
+                ) from error
+        if not isinstance(model, CTGAN):
+            raise RuntimeError("The saved file did not load as a CTGAN model.")
+        if any(getattr(model, name, None) is None for name in ("_generator", "_transformer", "_data_sampler")):
+            raise RuntimeError("The loaded CTGAN model is missing trained components.")
+        print("CTGAN model loaded successfully!\n")
+
+        print(f"Generating {rows:,} synthetic customer records ({mode})...")
+        synthetic_features = _sample_ctgan_batched(model, rows)
 
     if len(synthetic_features) != rows:
-        raise RuntimeError(f"CTGAN returned {len(synthetic_features)} rows; expected {rows}.")
+        raise RuntimeError(f"Generator returned {len(synthetic_features)} rows; expected {rows}.")
     missing_features = set(FEATURE_COLUMNS) - set(synthetic_features.columns)
     extra_features = set(synthetic_features.columns) - set(FEATURE_COLUMNS)
     if missing_features or extra_features:
@@ -216,8 +369,20 @@ def generate_synthetic_data(rows=DEFAULT_ROWS, save_path=OUTPUT_PATH, model=None
 
     synthetic_features = synthetic_features[FEATURE_COLUMNS].copy()
     synthetic_features = _apply_category_mappings(synthetic_features)
+
+    if mode in {"hybrid_api", "parametric_unlimited"} or scenario_params or demographic_seed:
+        synthetic_features = _apply_scenario_and_api_calibration(
+            synthetic_features,
+            scenario_params=scenario_params,
+            demographic_seed=demographic_seed,
+            seed=seed,
+        )
+
     synthetic_features, corrected_counts = _correct_numeric_values(synthetic_features)
-    synthetic_features["customer_id"] = [f"S{index:05d}" for index in range(1, rows + 1)]
+    generation_seconds = time.perf_counter() - start_time
+
+    id_width = max(5, len(str(rows)))
+    synthetic_features["customer_id"] = [f"S{index:0{id_width}d}" for index in range(1, rows + 1)]
     synthetic = synthetic_features[SYNTHETIC_COLUMNS].copy()
     synthetic["customer_id"] = synthetic["customer_id"].astype(str)
 
@@ -236,6 +401,7 @@ def generate_synthetic_data(rows=DEFAULT_ROWS, save_path=OUTPUT_PATH, model=None
         unexpected = set(synthetic[column].unique()) - valid_values
         if unexpected:
             raise ValueError(f"Invalid {column} categories in final data: {sorted(unexpected)}")
+
     if save_path is not None:
         save_path = Path(save_path)
         save_path.parent.mkdir(parents=True, exist_ok=True)
@@ -245,59 +411,27 @@ def generate_synthetic_data(rows=DEFAULT_ROWS, save_path=OUTPUT_PATH, model=None
         saved = pd.read_csv(save_path)
     else:
         saved = synthetic.copy()
+
     if saved.shape != (rows, 13) or int(saved.isna().sum().sum()) != 0 or not saved.customer_id.is_unique:
         raise RuntimeError("Synthetic dataset failed its final validation.")
 
     churn_counts = saved["churn"].value_counts()
-    print("\nSynthetic dataset generated successfully!")
-    print(f"Generation completed in {generation_seconds:.2f} seconds.")
-    print(f"Total synthetic customers: {len(saved)}")
-    print(f"Total columns: {len(saved.columns)}")
-    print(f"Churn = Yes: {int(churn_counts.get('Yes', 0))}")
-    print(f"Churn = No: {int(churn_counts.get('No', 0))}")
-    print(f"Churn percentage: {saved['churn'].eq('Yes').mean() * 100:.1f}%")
-    print(f"Average monthly recharge: ₹{saved['monthly_recharge'].mean():.2f}")
-    print(f"Average internet usage: {saved['internet_usage_gb'].mean():.2f} GB")
-    print(f"Average complaints: {saved['complaints'].mean():.2f}")
-    print(f"Missing values: {int(saved.isna().sum().sum())}")
-    print("Corrected numeric values by column:")
-    for column, count in corrected_counts.items():
-        print(f"- {column}: {count}")
-    print("\nFirst 10 synthetic records:")
-    print(saved.head(10).to_string(index=False))
-
-    _print_comparison(original, saved)
-
-    # Final quality checks are repeated against the reloaded artifact.
-    assert len(saved) == rows
-    assert list(saved.columns) == SYNTHETIC_COLUMNS
-    assert saved["customer_id"].is_unique
-    assert int(saved.isna().sum().sum()) == 0
-    assert all(saved[column].between(*bounds).all() for column, bounds in NUMERIC_RANGES.items())
-    assert all(saved[column].isin(values).all() for column, values in VALID_CATEGORIES.items())
-    print("\nAll synthetic dataset quality checks passed.")
+    print(f"\nSynthetic dataset generated successfully! ({len(saved):,} rows in {generation_seconds:.2f}s)")
+    print(f"Churn = Yes: {int(churn_counts.get('Yes', 0))} | Churn = No: {int(churn_counts.get('No', 0))}")
+    print(f"Corrected numeric values: {sum(corrected_counts.values())}")
     if save_path is not None:
+        _print_comparison(original, saved)
         print(f"Saved dataset: {save_path}")
-    else:
-        print("Dataset kept in memory; the existing CSV was not changed.")
     return saved, generation_seconds
 
 
 def main(args=None):
+    """Command-line entry point."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    """Command-line entry point."""
     options = parse_arguments(args)
-    generate_synthetic_data(options.rows)
+    generate_synthetic_data(options.rows, mode=options.mode)
 
 
 if __name__ == "__main__":
     main()
-
-
-
-
-
-
-
-

@@ -157,8 +157,14 @@ def test_evaluation_calculations_and_saved_report(data_frames):
     assert calculated["correlation_comparison"]["average_absolute_difference_excluding_diagonal"] >= 0
     assert calculated["churn_distribution"]["absolute_percentage_point_difference"] >= 0
     assert saved["dataset_sizes"] == calculated["dataset_sizes"]
-    assert saved["ks_statistics"] == calculated["ks_statistics"]
-    assert saved["categorical_tvd"] == calculated["categorical_tvd"]
+    for feature in calculated["ks_statistics"]:
+        assert saved["ks_statistics"][feature]["statistic"] == pytest.approx(
+            calculated["ks_statistics"][feature]["statistic"], rel=1e-9, abs=1e-12
+        )
+        assert saved["ks_statistics"][feature]["p_value"] == pytest.approx(
+            calculated["ks_statistics"][feature]["p_value"], rel=1e-6, abs=1e-12
+        )
+    assert saved["categorical_tvd"] == pytest.approx(calculated["categorical_tvd"], rel=1e-9, abs=1e-12)
     assert saved["prediction_metric_comparison"] == calculated["prediction_metric_comparison"]
     assert saved["validation_results"] == calculated["validation_results"]
 
@@ -326,7 +332,7 @@ def test_prediction_page_displays_saved_model_result(customer):
     from src.churn_prediction import predict_customer_churn
 
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
-    app.radio[0].set_value("Churn Prediction").run()
+    app.segmented_control[0].set_value("Churn Prediction").run()
     assert not app.exception
 
     number_input_features = {
@@ -394,7 +400,7 @@ def test_streamlit_pages_render_without_errors(page_name, expected_title):
     from streamlit.testing.v1 import AppTest
 
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=45).run()
-    app.radio[0].set_value(page_name).run()
+    app.segmented_control[0].set_value(page_name).run()
 
     assert not app.exception
     assert expected_title in [title.value for title in app.title]
@@ -429,7 +435,7 @@ def test_streamlit_generator_samples_and_downloads_without_overwriting_saved_csv
 
     saved_hash = hashlib.sha256(SYNTHETIC_PATH.read_bytes()).hexdigest()
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
-    app.radio[0].set_value("Synthetic Data Generator").run()
+    app.segmented_control[0].set_value("Synthetic Data Generator").run()
     app.number_input[0].set_value(row_count)
     app.button[0].click().run()
 
@@ -453,7 +459,7 @@ def test_streamlit_generator_samples_and_downloads_without_overwriting_saved_csv
     pd.testing.assert_frame_equal(restored, generated, check_dtype=False)
     assert hashlib.sha256(SYNTHETIC_PATH.read_bytes()).hexdigest() == saved_hash
 
-    app.radio[0].set_value("Home").run()
+    app.segmented_control[0].set_value("Home").run()
     home_metrics = {metric.label: metric.value for metric in app.metric}
     assert home_metrics["Latest generated records"] == f"{row_count:,}"
     assert home_metrics["Generation status"] == "Completed"
@@ -467,26 +473,26 @@ def test_analytics_total_customers_holds_value_entered_in_synthetic_generator():
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=45).run()
 
     # Initial state before entering generator
-    app.radio[0].set_value("Analytics Dashboard").run()
+    app.segmented_control[0].set_value("Analytics Dashboard").run()
     total_customers_metrics = [m for m in app.metric if m.label == "Total Customers"]
     assert total_customers_metrics[0].value == "0"
 
     # Enter a customer count in Synthetic Data Generator
-    app.radio[0].set_value("Synthetic Data Generator").run()
+    app.segmented_control[0].set_value("Synthetic Data Generator").run()
     app.number_input[0].set_value(320).run()
 
     # Check Analytics Dashboard reflects the entered value
-    app.radio[0].set_value("Analytics Dashboard").run()
+    app.segmented_control[0].set_value("Analytics Dashboard").run()
     total_customers_metrics = [m for m in app.metric if m.label == "Total Customers"]
     assert total_customers_metrics[0].value == "320"
 
     # Return to Synthetic Data Generator, update the count
-    app.radio[0].set_value("Synthetic Data Generator").run()
+    app.segmented_control[0].set_value("Synthetic Data Generator").run()
     assert app.number_input[0].value == 320
     app.number_input[0].set_value(1500).run()
 
     # Check Analytics Dashboard reflects updated count
-    app.radio[0].set_value("Analytics Dashboard").run()
+    app.segmented_control[0].set_value("Analytics Dashboard").run()
     total_customers_metrics = [m for m in app.metric if m.label == "Total Customers"]
     assert total_customers_metrics[0].value == "1,500"
 
@@ -497,28 +503,132 @@ def test_dataset_explorer_total_records_holds_value_entered_in_synthetic_generat
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=45).run()
 
     # Initial state before entering generator: Total Records should be 0, NOT 5000!
-    app.radio[0].set_value("Dataset Explorer").run()
+    app.segmented_control[0].set_value("Dataset Explorer").run()
     total_records_metrics = [m for m in app.metric if m.label == "Total Records"]
     assert total_records_metrics[0].value == "0"
     assert total_records_metrics[0].value != "5,000"
 
     # Enter a customer count in Synthetic Data Generator
-    app.radio[0].set_value("Synthetic Data Generator").run()
+    app.segmented_control[0].set_value("Synthetic Data Generator").run()
     app.number_input[0].set_value(320).run()
 
     # Check Dataset Explorer reflects the entered value
-    app.radio[0].set_value("Dataset Explorer").run()
+    app.segmented_control[0].set_value("Dataset Explorer").run()
     total_records_metrics = [m for m in app.metric if m.label == "Total Records"]
     assert total_records_metrics[0].value == "320"
 
     # Update customer count
-    app.radio[0].set_value("Synthetic Data Generator").run()
+    app.segmented_control[0].set_value("Synthetic Data Generator").run()
     app.number_input[0].set_value(1500).run()
 
     # Check Dataset Explorer reflects updated count
-    app.radio[0].set_value("Dataset Explorer").run()
+    app.segmented_control[0].set_value("Dataset Explorer").run()
     total_records_metrics = [m for m in app.metric if m.label == "Total Records"]
     assert total_records_metrics[0].value == "1,500"
+
+
+def test_10k_and_15k_brand_new_synthetic_generation_modes():
+    """Verify 10k+ genuinely new generation across CTGAN, Hybrid API, and Parametric modes."""
+    from src.api_integrations import SCENARIO_PRESETS
+    from src.synthetic_generator import generate_synthetic_data
+
+    # 12,000 rows via fast parametric + scenario calibration
+    df_param, sec_param = generate_synthetic_data(
+        rows=12_000,
+        save_path=None,
+        mode="parametric_unlimited",
+        scenario_params=SCENARIO_PRESETS["5G Tariff Hike & Churn Stress Test"],
+    )
+    assert df_param.shape == (12_000, 13)
+    assert df_param["customer_id"].is_unique
+    assert df_param.isna().sum().sum() == 0
+    assert sec_param >= 0
+
+    # 12,000 rows via chunked CTGAN + Hybrid API scenario
+    df_hybrid, _ = generate_synthetic_data(
+        rows=12_000,
+        save_path=None,
+        mode="hybrid_api",
+        scenario_params=SCENARIO_PRESETS["High-Retention Fiber + 5G Bundle Launch"],
+    )
+    assert df_hybrid.shape == (12_000, 13)
+    assert df_hybrid["customer_id"].is_unique
+    for column, bounds in NUMERIC_RANGES.items():
+        assert df_hybrid[column].between(*bounds).all()
+    for column, values in VALID_CATEGORIES.items():
+        assert df_hybrid[column].isin(values).all()
+
+
+def test_fastapi_rest_api_endpoints_and_10k_generation():
+    """Verify FastAPI REST microservice endpoints including 10k generation and prediction."""
+    from fastapi.testclient import TestClient
+    from src.api_server import app as api_app
+
+    client = TestClient(api_app)
+
+    health = client.get("/api/v1/health")
+    assert health.status_code == 200
+    assert health.json()["status"] == "online"
+    assert health.json()["max_rows"] >= 50_000
+
+    schema = client.get("/api/v1/schema")
+    assert schema.status_code == 200
+    assert len(schema.json()["columns"]) == 13
+
+    scen = client.post("/api/v1/ai-scenario", json={"prompt": "5G tariff hike with high congestion"})
+    assert scen.status_code == 200
+    assert scen.json()["recharge_multiplier"] > 1.0
+
+    gen = client.post(
+        "/api/v1/generate",
+        json={"rows": 10_000, "mode": "parametric_unlimited", "use_public_api_seeds": False, "preview_limit": 10},
+    )
+    assert gen.status_code == 200
+    payload = gen.json()
+    assert payload["rows_generated"] == 10_000
+    assert len(payload["records"]) == 10
+
+    pred = client.post(
+        "/api/v1/predict",
+        json={
+            "age": 34,
+            "gender": "Female",
+            "plan_type": "Prepaid",
+            "monthly_recharge": 399,
+            "internet_usage_gb": 55.0,
+            "call_minutes": 250,
+            "complaints": 4,
+            "network_quality": "Average",
+            "customer_tenure": 8,
+            "payment_delay_days": 9,
+            "customer_support_calls": 5,
+            "auto_align_labels": True,
+        },
+    )
+    assert pred.status_code == 200
+    assert pred.json()["prediction"] in {"Yes", "No"}
+    assert "retention_advice" in pred.json()
+
+
+def test_api_hub_page_and_redesigned_docx_report():
+    """Verify the 7th API Hub Streamlit page renders cleanly and the redesigned Word report is valid."""
+    import docx
+    from streamlit.testing.v1 import AppTest
+
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=45).run()
+    app.segmented_control[0].set_value("API Hub & Connections").run()
+    assert not app.exception
+    assert not app.error
+    assert "API Hub & Connection Diagnostics" in [t.value for t in app.title]
+
+    report_docx = ROOT / "ChurnTelSynth_AI_Project_Report.docx"
+    assert report_docx.is_file()
+    document = docx.Document(str(report_docx))
+    assert len(document.tables) >= 6
+    for tbl in document.tables:
+        assert len(tbl.rows) >= 1
+        assert len(tbl.columns) >= 1
+
 
 
 

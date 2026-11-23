@@ -10,3 +10,9 @@ joblib
 scipy
 Pillow
 pytest
+fastapi
+uvicorn
+requests
+httpx
+pydantic
+python-docx

@@ -1,5 +1,5 @@
 {
-  "evaluation_date": "2026-11-15",
+  "evaluation_date": "2026-11-24",
   "dataset_sizes": {
     "original_simulated_data": 5000,
     "ctgan_synthetic_data": 5000
@@ -213,31 +213,31 @@
   },
   "ks_statistics": {
     "age": {
-      "statistic": 0.27759999999999996,
+      "statistic": 0.2776,
       "p_value": 5.789140932284185e-170
     },
     "monthly_recharge": {
-      "statistic": 0.3118000000000001,
+      "statistic": 0.3118,
       "p_value": 4.5009177263031636e-215
     },
     "internet_usage_gb": {
-      "statistic": 0.18600000000000005,
+      "statistic": 0.186,
       "p_value": 5.560848885337776e-76
     },
     "call_minutes": {
-      "statistic": 0.10980000000000006,
+      "statistic": 0.1098,
       "p_value": 1.1788183256231002e-26
     },
     "complaints": {
-      "statistic": 0.10840000000000005,
+      "statistic": 0.1084,
       "p_value": 5.462256440552975e-26
     },
     "customer_tenure": {
-      "statistic": 0.14500000000000002,
+      "statistic": 0.145,
       "p_value": 3.0838425864608784e-46
     },
     "payment_delay_days": {
-      "statistic": 0.12280000000000002,
+      "statistic": 0.1228,
       "p_value": 2.9927670490818962e-33
     },
     "customer_support_calls": {
