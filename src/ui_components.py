@@ -811,7 +811,7 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           color: #FFFFFF;
           overflow: hidden;
         }
-        /* Seamlessly blended cinema stage — zero borders, feathered edge fade */
+        /* Seamlessly blended cinema stage — feathered edge mask prevents any iframe clipping line */
         .stage {
           position: relative;
           width: 100%;
@@ -826,6 +826,14 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           justify-content: flex-end;
           align-items: center;
           padding-bottom: 14px;
+          -webkit-mask-image:
+            linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%),
+            linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+          -webkit-mask-composite: source-in;
+          mask-image:
+            linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%),
+            linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+          mask-composite: intersect;
         }
         #camera {
           position: absolute;
@@ -1148,8 +1156,8 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           fg.clearRect(0, 0, w, h);
 
           const cx = w * 0.5;
-          const cy = h * 0.45;
-          const spread = Math.min(255, w * 0.255);
+          const cy = h * 0.50;
+          const spread = Math.min(220, w * 0.22);
 
           // 4-Act Cinematic Choreography with 3D Perspective + Rack-Focus
           let ax, ay, aRotZ, aRotY, aScale = 1, aOp = 1, aBlur = 0;
@@ -1160,8 +1168,8 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
             // Act I: Tense 3D face-off glide
             const k = ease(p / 0.22);
             const drift = Math.sin(elapsed * 0.0024) * 5;
-            ax = cx - spread + k * 54;
-            bx = cx + spread - k * 54;
+            ax = cx - spread + k * 46;
+            bx = cx + spread - k * 46;
             ay = cy + drift;
             by = cy - drift;
             aRotZ = -4 + k * 2;
@@ -1172,10 +1180,10 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
             // Act II: First clash with anamorphic flash + subtle camera impact tremor
             const k = (p - 0.22) / 0.15;
             const hit = Math.sin(k * Math.PI);
-            ax = cx - spread + 54 + hit * 56;
-            bx = cx + spread - 54 - hit * 56;
-            ay = cy - hit * 8;
-            by = cy - hit * 8;
+            ax = cx - spread + 46 + hit * 52;
+            bx = cx + spread - 46 - hit * 52;
+            ay = cy - hit * 7;
+            by = cy - hit * 7;
             aRotZ = -2 + hit * 7;
             bRotZ = 2 - hit * 7;
             aRotY = 14 - hit * 10;
@@ -1187,51 +1195,51 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
             // Act III: 5G+ Power Surge — golden energy wave overwhelms Legacy 4G
             const k = (p - 0.37) / 0.21;
             const surge = Math.sin(k * Math.PI);
-            ax = cx - spread + 34 + surge * 36;
-            bx = cx + spread - 50 - surge * 68;
+            ax = cx - spread + 28 + surge * 34;
+            bx = cx + spread - 44 - surge * 60;
             ay = cy + surge * 5;
-            by = cy - surge * 11;
+            by = cy - surge * 9;
             aRotZ = -5 + surge * 4;
             bRotZ = 4 - surge * 7;
             aRotY = 16 + surge * 6;
             bRotY = -14 + surge * 10;
             bScale = 1 + surge * 0.04;
             beam = Math.pow(surge, 0.65);
-            flare = surge * 1.25;
-            shake = surge * 3.6;
-            if (lastBeat !== 2 && k > 0.42) { triggerImpact(cx - 24, cy, 34, 1.35); lastBeat = 2; }
+            flare = surge * 1.2;
+            shake = surge * 3.4;
+            if (lastBeat !== 2 && k > 0.42) { triggerImpact(cx - 20, cy, 34, 1.25); lastBeat = 2; }
           } else if (p < 0.87) {
             // Act IV: Cinematic Shallow Depth-of-Field Rack Focus — Carrier B claims the spotlight
             const k = Math.min(1, ease((p - 0.58) / 0.15));
-            const floatB = Math.sin(elapsed * 0.0028) * 4;
-            ax = cx - spread - k * 48;
-            bx = cx + spread - 50 - k * 66;
-            ay = cy + k * 18;
-            by = cy - k * 10 + floatB;
-            aRotZ = -6 - k * 8;
+            const floatB = Math.sin(elapsed * 0.0028) * 3.5;
+            ax = cx - spread - k * 24;
+            bx = cx + spread - 44 - k * 54;
+            ay = cy + k * 14;
+            by = cy - k * 7 + floatB;
+            aRotZ = -6 - k * 7;
             bRotZ = 2 * (1 - k);
             aRotY = 20 + k * 12;
             bRotY = -12 + k * 8;
             aScale = 1 - k * 0.10;
-            bScale = 1.02 + k * 0.08;
-            aOp = 1 - k * 0.44;
-            aBlur = k * 1.35;
+            bScale = 1.02 + k * 0.07;
+            aOp = 1 - k * 0.42;
+            aBlur = k * 1.25;
             beam = Math.max(0, 1 - k * 1.3) * 0.7;
           } else {
             // Silky cinematic reset
             const k = ease((p - 0.87) / 0.13);
-            ax = (cx - spread - 48) * (1 - k) + (cx - spread) * k;
-            bx = (cx + spread - 116) * (1 - k) + (cx + spread) * k;
-            ay = cy + 18 * (1 - k);
-            by = cy - 10 * (1 - k);
-            aRotZ = -14 * (1 - k) + -4 * k;
+            ax = (cx - spread - 24) * (1 - k) + (cx - spread) * k;
+            bx = (cx + spread - 98) * (1 - k) + (cx + spread) * k;
+            ay = cy + 14 * (1 - k);
+            by = cy - 7 * (1 - k);
+            aRotZ = -13 * (1 - k) + -4 * k;
             bRotZ = 4 * k;
             aRotY = 32 * (1 - k) + 18 * k;
             bRotY = -4 * (1 - k) + -18 * k;
             aScale = 0.90 + k * 0.10;
-            bScale = 1.10 - k * 0.10;
-            aOp = 0.56 + k * 0.44;
-            aBlur = 1.35 * (1 - k);
+            bScale = 1.09 - k * 0.09;
+            aOp = 0.58 + k * 0.42;
+            aBlur = 1.25 * (1 - k);
             lastBeat = 0;
           }
 
@@ -1259,22 +1267,23 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           shellB.style.transform = `translate3d(0, ${(by - h * 0.5 - 86).toFixed(1)}px, 0) rotateY(${bRotY.toFixed(1)}deg) rotateZ(${bRotZ.toFixed(1)}deg) scale(${bScale.toFixed(3)})`;
 
           // === BACKGROUND CINEMA LAYER ===
-          // 1. Feathered Studio Volumetric Spotlights (zero edge clipping)
-          const spotA = bg.createRadialGradient(ax, ay - 20, 8, ax, ay, 210);
-          spotA.addColorStop(0, `rgba(232, 135, 109, ${0.11 * aOp})`);
+          // 1. Tightly contained Studio Spotlights (smooth falloff well inside viewport bounds)
+          const spotA = bg.createRadialGradient(ax, ay, 8, ax, ay, 148);
+          spotA.addColorStop(0, `rgba(232, 135, 109, ${0.10 * aOp})`);
+          spotA.addColorStop(0.55, `rgba(232, 135, 109, ${0.03 * aOp})`);
           spotA.addColorStop(1, 'rgba(232, 135, 109, 0)');
           bg.fillStyle = spotA;
-          bg.beginPath(); bg.arc(ax, ay, 210, 0, Math.PI * 2); bg.fill();
+          bg.beginPath(); bg.arc(ax, ay, 148, 0, Math.PI * 2); bg.fill();
 
-          const spotB = bg.createRadialGradient(bx, by - 25, 10, bx, by, 260);
-          spotB.addColorStop(0, `rgba(226, 194, 142, ${weak ? 0.22 : 0.14})`);
-          spotB.addColorStop(0.55, `rgba(226, 194, 142, ${weak ? 0.07 : 0.04})`);
+          const spotB = bg.createRadialGradient(bx, by, 10, bx, by, 168);
+          spotB.addColorStop(0, `rgba(226, 194, 142, ${weak ? 0.16 : 0.11})`);
+          spotB.addColorStop(0.5, `rgba(226, 194, 142, ${weak ? 0.05 : 0.03})`);
           spotB.addColorStop(1, 'rgba(226, 194, 142, 0)');
           bg.fillStyle = spotB;
-          bg.beginPath(); bg.arc(bx, by, 260, 0, Math.PI * 2); bg.fill();
+          bg.beginPath(); bg.arc(bx, by, 168, 0, Math.PI * 2); bg.fill();
 
           // 2. Reflective Studio Floor Horizon + Soft Dynamic Contact Shadows
-          const floorY = cy + 114;
+          const floorY = cy + 106;
           const horizGrad = bg.createLinearGradient(cx - 380, floorY, cx + 380, floorY);
           horizGrad.addColorStop(0, 'rgba(226, 194, 142, 0)');
           horizGrad.addColorStop(0.5, 'rgba(226, 194, 142, 0.15)');
@@ -1428,3 +1437,4 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
     </html>
     """
     components.html(html, height=418, scrolling=False)
+ t
