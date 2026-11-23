@@ -1250,7 +1250,7 @@ def main():
             background: #E2C28E !important;
             border: 1px solid #E2C28E !important;
             border-radius: 999px !important;
-            box-shadow: 0 4px 16px rgba(226, 194, 142, 0.30) !important;
+            box-shadow: none !important;
           }}
           [data-testid="stButtonGroup"] button:nth-of-type({active_idx}) *,
           [data-testid="stButtonGroup"] > div > div:nth-child({active_idx}) button * {{

@@ -167,7 +167,7 @@ LUMINE_EDITORIAL_CSS = """
     border: 1px solid var(--sand) !important;
     border-radius: 999px !important;
     color: #181613 !important;
-    box-shadow: 0 4px 16px rgba(226, 194, 142, 0.28) !important;
+    box-shadow: none !important;
   }
   [data-testid="stButtonGroup"] button[data-testid*="Active"] p,
   [data-testid="stButtonGroup"] button[data-testid*="Active"] span,
