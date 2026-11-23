@@ -233,8 +233,7 @@ def _render_home():
             <div class="home-hero-center" style="margin-top:-0.5rem;">
               <div class="home-hero-tagline">Test churn-prediction models across new telecom plans — before rollout.</div>
               <p class="home-hero-desc">
-                Generate realistic synthetic customer lifecycles using CTGAN and live APIs
-                to stress-test retention models across varied usage and plan scenarios.
+                Generate realistic synthetic telecom data to test churn models across new plans and usage patterns.
               </p>
             </div>
             """,
@@ -255,24 +254,24 @@ def _render_home():
         m3.metric("Churn prediction accuracy", accuracy)
         m4.metric("Generative AI model", "CTGAN + API" if CTGAN_MODEL_PATH.is_file() else "Unavailable")
 
-    # 4. Spacious 3-Card Animated Lifecycle Flow (Zero Clutter)
+    # 4. Minimal 3-Step Workflow Row
     st.markdown(
         """
         <div class="flow-row">
           <div class="flow-card">
             <div class="flow-step">01 · GENERATE</div>
-            <div class="flow-title">On-Demand New Plan Data</div>
-            <div class="flow-desc">Synthesize brand-new telecom cohorts of any size on demand via CTGAN and live APIs.</div>
+            <div class="flow-title">Create Synthetic Data</div>
+            <div class="flow-desc">Build custom telecom subscriber datasets for any plan or pricing scenario.</div>
           </div>
           <div class="flow-card d2">
             <div class="flow-step">02 · PREDICT</div>
-            <div class="flow-title">Stress-Test Churn Risk</div>
-            <div class="flow-desc">Score subscriber usage, billing, and complaint profiles with the Random Forest pipeline and explore behavior charts.</div>
+            <div class="flow-title">Check Churn Risk</div>
+            <div class="flow-desc">Score individual customer profiles and get clear retention recommendations.</div>
           </div>
           <div class="flow-card d3">
             <div class="flow-step">03 · EVALUATE</div>
-            <div class="flow-title">Live Fidelity &amp; REST API</div>
-            <div class="flow-desc">Benchmark KS, TVD, and correlations on generated cohorts and connect external tools via the FastAPI REST server.</div>
+            <div class="flow-title">Verify Data Quality</div>
+            <div class="flow-desc">Compare synthetic vs. baseline trends and verify realism before model rollout.</div>
           </div>
         </div>
         """,
@@ -281,11 +280,11 @@ def _render_home():
 
 
 def _render_generator():
-    """Scalable 10k-50k+ synthetic telecom data generator."""
+    """Minimal, scalable synthetic telecom data generator."""
     _render_section_header(
-        "On-Demand CTGAN & Hybrid API Engine",
+        "Synthetic Cohort Builder",
         "Synthetic Telecom Data Generator",
-        "Generate brand-new synthetic telecom usage and churn records across varied plan and tariff scenarios.",
+        "Create fresh synthetic customer records for any telecom plan scenario.",
         accent="generator",
     )
 
@@ -301,7 +300,7 @@ def _render_generator():
                 max_value=MAX_ROWS,
                 value=int(initial_rows),
                 step=500,
-                help=f"Enter any cohort size up to {MAX_ROWS:,} brand-new records (e.g., 10,000 or 25,000).",
+                help=f"Choose any size up to {MAX_ROWS:,} records.",
                 key="generator_requested_rows",
             )
         with col_mode:
@@ -329,17 +328,17 @@ def _render_generator():
                 key="generator_custom_prompt",
             )
 
-        with st.expander("API Calibration & Transport Options", expanded=False):
+        with st.expander("Advanced Options", expanded=False):
             c_opt1, c_opt2 = st.columns(2)
             with c_opt1:
                 use_public_api = st.checkbox(
-                    "Calibrate age & gender with Live RandomUser Public API",
+                    "Calibrate demographics with Live Public API",
                     value=(mode_label != "Pure CTGAN Neural Network"),
                     key="generator_use_public_api",
                 )
             with c_opt2:
                 use_fastapi_transport = st.checkbox(
-                    "Route request through FastAPI REST server when online",
+                    "Use FastAPI REST server when online",
                     value=False,
                     key="generator_use_fastapi",
                 )
@@ -371,7 +370,7 @@ def _render_generator():
         generate_clicked = st.button("Generate Synthetic Data", type="primary")
         if generate_clicked:
             if int(rows) < 10:
-                st.warning("Please choose at least 10 customers (for example: 1,000, 10,000, or 25,000).")
+                st.warning("Enter at least 10 customers to generate a dataset.")
             else:
                 st.session_state["requested_generation_rows"] = int(rows)
                 st.session_state["synthetic_entered_rows"] = int(rows)
@@ -393,7 +392,7 @@ def _render_generator():
                     demographic_seed = _cached_public_seeds(35) if use_public_api else None
                     transport_note = "In-Process Engine"
 
-                    with st.spinner(f"Synthesizing {int(rows):,} brand-new customer records..."):
+                    with st.spinner(f"Generating {int(rows):,} customer records..."):
                         if use_fastapi_transport and _check_fastapi_online(api_cfg["api_base_url"]):
                             payload = {
                                 "rows": int(rows),
@@ -417,7 +416,7 @@ def _render_generator():
                             resp.raise_for_status()
                             generated = pd.read_csv(BytesIO(resp.content))
                             seconds = resp.elapsed.total_seconds()
-                            transport_note = f"FastAPI REST ({api_cfg['api_base_url']}/api/v1/generate)"
+                            transport_note = "FastAPI REST"
                         else:
                             model = None if engine_mode == "parametric_unlimited" else load_ctgan_model(
                                 str(CTGAN_MODEL_PATH), _file_version(CTGAN_MODEL_PATH)
@@ -440,9 +439,7 @@ def _render_generator():
                         "scenario": scenario_params,
                         "public_api": demographic_seed,
                     }
-                    st.success(
-                        f"Real-time synthetic data generated successfully! {len(generated):,} records are ready to preview or download."
-                    )
+                    st.success(f"{len(generated):,} records are ready to preview or download.")
                 except Exception as error:
                     st.session_state["generation_status"] = "Failed"
                     _show_friendly_error("Synthetic data could not be generated.", error)
@@ -460,15 +457,6 @@ def _render_generator():
         )
 
     if generated is not None:
-        info = st.session_state.get("active_scenario_info", {})
-        if info:
-            details = [f"**Transport:** {info.get('transport', 'Local Engine')}", f"**Engine:** {info.get('mode', mode_label)}"]
-            if info.get("public_api"):
-                details.append(f"**Demographic Seed API:** {info['public_api'].get('source')}")
-            if info.get("scenario"):
-                details.append(f"**Scenario:** {info['scenario'].get('scenario_name')}")
-            st.info(" · ".join(details))
-
         yes_count = int(generated["churn"].eq("Yes").sum())
         no_count = int(generated["churn"].eq("No").sum())
 
@@ -477,9 +465,7 @@ def _render_generator():
             c1.metric("Churn: Yes", f"{yes_count:,}")
             c2.metric("Churn: No", f"{no_count:,}")
             c3.metric("Churn Rate", f"{generated['churn'].eq('Yes').mean() * 100:.1f}%")
-            st.markdown("##### Churn Distribution Breakdown")
-            st.bar_chart(generated["churn"].value_counts().rename_axis("Churn status"), color="#D4B483")
-            st.dataframe(generated, use_container_width=True, height=390)
+            st.dataframe(generated, use_container_width=True, height=380)
 
             csv_bytes = dataframe_to_csv_bytes(generated)
             st.download_button(
@@ -490,18 +476,17 @@ def _render_generator():
                 key="download_generated_csv",
             )
     elif st.session_state["generation_status"] == "Ready":
-        st.info("Enter any cohort size above (for example **10,000**) and click **Generate Synthetic Data** to preview and download.")
+        st.caption("Enter a customer count above and click **Generate Synthetic Data** to preview and download.")
 
 
 def _render_prediction():
-    """Customer Churn Prediction Studio."""
+    """Minimal Customer Churn Prediction Studio."""
     _render_section_header(
-        "Random Forest Risk Inference",
+        "Churn Risk Scoring",
         "Customer Churn Prediction",
-        "Test subscriber usage and plan profiles against the saved Random Forest pipeline to assess churn probability and retention actions.",
+        "Enter a customer profile to estimate churn risk and get tailored retention tips.",
         accent="prediction",
     )
-    st.info("The saved Random Forest model expects training labels Basic / Standard / Premium and Poor / Fair / Good.")
 
     with st.form("churn_prediction_form"):
         first, second, third = st.columns(3)
@@ -569,7 +554,7 @@ def _render_prediction():
                     m2.metric("Churn probability", f"{probability:.1%}")
                     st.progress(probability, text=f"Probability: {probability:.1%}")
 
-                    st.markdown("##### Recommended Retention Actions")
+                    st.markdown("##### Retention Tips")
                     st.markdown(advice["advice"])
                 with res_col2:
                     _plot(churn_risk_gauge(probability), key="pred_risk_gauge")
@@ -578,11 +563,11 @@ def _render_prediction():
 
 
 def _render_dataset_explorer():
-    """Interactive Dataset Explorer synced cleanly with 10k-50k+ generated cohorts."""
+    """Minimal Dataset Explorer synced with generated cohorts."""
     _render_section_header(
-        "Subscriber Archive & Filter",
+        "Subscriber Table",
         "Telecom Dataset Explorer",
-        "Browse, filter, and download your live-generated synthetic customer records.",
+        "Filter, inspect, and export your synthetic customer records.",
         accent="explorer",
     )
 
@@ -602,19 +587,15 @@ def _render_dataset_explorer():
 
         if generated_synthetic is not None:
             synthetic_raw = generated_synthetic.copy()
-            synthetic_label = f"Live Generated Synthetic Dataset ({len(synthetic_raw):,} records)"
+            synthetic_label = f"Live Generated ({len(synthetic_raw):,} rows)"
         elif SYNTHETIC_DATA_PATH.is_file():
             baseline_df = _load_dataset(SYNTHETIC_DATA_PATH)
             if 0 < user_rows <= len(baseline_df):
                 synthetic_raw = baseline_df.head(user_rows).copy()
-                synthetic_label = f"Saved Benchmark Preview ({user_rows:,} configured)"
+                synthetic_label = f"Saved Benchmark Preview ({user_rows:,} rows)"
             else:
                 synthetic_raw = baseline_df
-                synthetic_label = (
-                    f"Saved 5k Benchmark Preview ({user_rows:,} entered — click Generate to synthesize all {user_rows:,} fresh rows)"
-                    if user_rows > len(baseline_df)
-                    else "Saved 5,000-Row Benchmark Reference"
-                )
+                synthetic_label = "Saved Benchmark Reference"
         else:
             synthetic_raw = pd.DataFrame()
             synthetic_label = "No Dataset Available"
@@ -622,7 +603,6 @@ def _render_dataset_explorer():
         _show_friendly_error("Could not load datasets for exploration.", error)
         return
 
-    st.caption(f"Source: **{synthetic_label}**")
     active_df = synthetic_raw
     if active_df.empty:
         active_df = pd.DataFrame(
@@ -632,17 +612,17 @@ def _render_dataset_explorer():
             ]
         )
 
-    with st.expander("Filter Dataset Records", expanded=True):
+    with st.container(border=True):
         fcol1, fcol2, fcol3 = st.columns(3)
         with fcol1:
             plans = ["All"] + sorted([str(x) for x in active_df["plan_type"].dropna().unique()])
-            selected_plan = st.selectbox("Filter by Plan Type", plans, key="explorer_plan")
+            selected_plan = st.selectbox("Plan Type", plans, key="explorer_plan")
         with fcol2:
             networks = ["All"] + sorted([str(x) for x in active_df["network_quality"].dropna().unique()])
-            selected_network = st.selectbox("Filter by Network Quality", networks, key="explorer_network")
+            selected_network = st.selectbox("Network Quality", networks, key="explorer_network")
         with fcol3:
             churn_options = ["All"] + sorted([str(x) for x in active_df["churn"].dropna().unique()])
-            selected_churn = st.selectbox("Filter by Churn Status", churn_options, key="explorer_churn")
+            selected_churn = st.selectbox("Churn Status", churn_options, key="explorer_churn")
 
     filtered_df = active_df.copy()
     if selected_plan != "All":
@@ -663,9 +643,6 @@ def _render_dataset_explorer():
     else:
         total_records_display = 0
 
-    if user_rows == 0 and generated_synthetic is None:
-        st.info("0 live customer records configured. Open **Generator** in the top bar to generate 10,000+ fresh records.")
-
     with st.container(border=True):
         kpis = st.columns(4)
         kpis[0].metric("Total Records", f"{total_records_display:,}")
@@ -676,6 +653,7 @@ def _render_dataset_explorer():
         avg_usage = filtered_df["internet_usage_gb"].mean() if not filtered_df.empty else 0
         kpis[3].metric("Avg Internet Usage", f"{avg_usage:.1f} GB")
 
+    st.caption(f"Source: {synthetic_label}")
     st.dataframe(filtered_df, use_container_width=True, height=420)
 
     csv_bytes = dataframe_to_csv_bytes(filtered_df)
@@ -689,14 +667,13 @@ def _render_dataset_explorer():
 
 
 def _render_analytics():
-    """Familiar Analytics Dashboard styled cleanly in the warm editorial palette."""
+    """Minimal, clean Analytics Dashboard."""
     from src.analytics import (
         DATASET_ORIGINAL,
         DATASET_SYNTHETIC,
         AnalyticsDataError,
         churn_distribution,
         churn_rate_comparison,
-        combine_datasets,
         comparison_summary,
         complaints_analysis,
         filter_data,
@@ -705,15 +682,14 @@ def _render_analytics():
         network_quality_analysis,
         network_quality_comparison,
         plan_type_analysis,
-        prepare_datasets,
         recharge_comparison,
         usage_comparison,
     )
 
     _render_section_header(
-        "Behavioral Telemetry & Retention",
+        "Churn & Usage Insights",
         "Interactive Analytics Dashboard",
-        "Explore customer behavior across the simulated baseline data and your live CTGAN-generated dataset.",
+        "Explore churn drivers, usage patterns, and original vs. synthetic trends.",
         accent="analytics",
     )
 
@@ -744,19 +720,10 @@ def _render_analytics():
         "analytics_churn", "analytics_age_range",
     ]
     with st.container(border=True):
-        f_head, f_reset = st.columns([5, 1])
-        with f_head:
-            st.markdown('<div class="mono-kicker" style="margin-bottom:0.2rem;">DASHBOARD FILTERS</div>', unsafe_allow_html=True)
-        with f_reset:
-            if st.button("Reset filters", key="analytics_reset_filters"):
-                for key in filter_keys:
-                    st.session_state.pop(key, None)
-                st.rerun()
-
-        fc1, fc2, fc3, fc4, fc5 = st.columns([1.3, 1.0, 1.05, 0.95, 1.35])
+        fc1, fc2, fc3, fc4, fc5, fc6 = st.columns([1.25, 0.95, 1.0, 0.9, 1.25, 0.65], vertical_alignment="bottom")
         with fc1:
             dataset_choice = st.selectbox(
-                "Dataset Type",
+                "Dataset",
                 [DATASET_ORIGINAL, DATASET_SYNTHETIC, "Both Datasets"],
                 key="analytics_dataset_type",
             )
@@ -774,11 +741,11 @@ def _render_analytics():
         age_max = int(all_data["age"].max())
 
         with fc2:
-            plan_choice = st.selectbox("Plan Type", ["All"] + plan_values, key="analytics_plan_type")
+            plan_choice = st.selectbox("Plan", ["All"] + plan_values, key="analytics_plan_type")
         with fc3:
-            network_choice = st.selectbox("Network Quality", ["All"] + network_values, key="analytics_network_quality")
+            network_choice = st.selectbox("Network", ["All"] + network_values, key="analytics_network_quality")
         with fc4:
-            churn_choice = st.selectbox("Churn Status", ["All"] + churn_values, key="analytics_churn")
+            churn_choice = st.selectbox("Churn", ["All"] + churn_values, key="analytics_churn")
         with fc5:
             age_choice = st.slider(
                 "Age Range",
@@ -787,9 +754,13 @@ def _render_analytics():
                 value=(age_min, age_max),
                 key="analytics_age_range",
             )
+        with fc6:
+            if st.button("Reset", key="analytics_reset_filters"):
+                for key in filter_keys:
+                    st.session_state.pop(key, None)
+                st.rerun()
 
     active_filtered = filter_data(active_data, plan_choice, network_choice, churn_choice, age_choice)
-    st.caption(f"Current view: **{dataset_choice}** · Synthetic Source: **{synth_note}** · {len(active_filtered):,} matching customers")
 
     raw_total = st.session_state.get("synthetic_entered_rows")
     if raw_total is None:
@@ -809,14 +780,14 @@ def _render_analytics():
             metric_columns[1].metric("Churn Percentage", "—")
             metric_columns[2].metric("Average Monthly Recharge", "—")
             metric_columns[3].metric("Average Internet Usage", "—")
-            st.warning("No customers match these filters. Use Reset filters or adjust the selections.")
+            st.warning("No customers match these filters.")
         else:
             metric_columns[1].metric("Churn Percentage", f"{active_filtered['churn'].eq('Yes').mean() * 100:.1f}%")
             metric_columns[2].metric("Average Monthly Recharge", f"₹{active_filtered['monthly_recharge'].mean():.1f}")
             metric_columns[3].metric("Average Internet Usage", f"{active_filtered['internet_usage_gb'].mean():.1f} GB")
 
     behavior_tab, service_tab, compare_tab, importance_tab = st.tabs(
-        ["Customer Behavior", "Service Quality", "Original vs Synthetic", "Feature Importance"]
+        ["Customer Behavior", "Service Quality", "Original vs Synthetic", "Churn Drivers"]
     )
 
     with behavior_tab:
@@ -835,7 +806,7 @@ def _render_analytics():
             except Exception as error:
                 _show_friendly_error("One or more customer behavior charts could not be displayed.", error)
         else:
-            st.info("Charts are hidden until the filters match at least one customer.")
+            st.caption("Adjust filters above to view charts.")
 
     with service_tab:
         if not active_filtered.empty:
@@ -845,12 +816,11 @@ def _render_analytics():
             with right:
                 _plot(network_quality_analysis(active_filtered), key="analytics_network_quality_chart")
         else:
-            st.info("Charts are hidden until the filters match at least one customer.")
+            st.caption("Adjust filters above to view charts.")
 
     with compare_tab:
         if not synthetic.empty:
-            st.markdown("##### Side-by-Side Summary")
-            st.dataframe(comparison_summary(original, synthetic).round(2), use_container_width=True)
+            st.dataframe(comparison_summary(original, synthetic).round(2), use_container_width=True, hide_index=True)
             cmp1, cmp2 = st.columns(2)
             with cmp1:
                 _plot(churn_rate_comparison(original, synthetic), key="analytics_cmp_churn")
@@ -862,11 +832,9 @@ def _render_analytics():
             with cmp4:
                 _plot(usage_comparison(original, synthetic), key="analytics_cmp_usage")
         else:
-            st.info("Generate a synthetic dataset to compare Original vs Synthetic charts.")
+            st.caption("Generate a synthetic dataset to compare Original vs Synthetic.")
 
     with importance_tab:
-        st.subheader("Important Features for Churn Prediction")
-        st.write("Feature importance ranks the variables the Random Forest model relies on most when predicting churn.")
         try:
             import plotly.express as px
             model = load_churn_model(str(CHURN_MODEL_PATH), _file_version(CHURN_MODEL_PATH))
@@ -885,7 +853,7 @@ def _render_analytics():
             fig_imp = px.bar(
                 imp_df, x="Importance", y="Feature", orientation="h", text_auto=".3f",
                 color="Importance", color_continuous_scale=["#5BA8A0", "#9FB8AD", "#D4B483", "#E07A5F"],
-                title="Top 8 Churn Drivers (Random Forest Importance)",
+                title="Top 8 Churn Drivers",
             )
             fig_imp.update_traces(marker_cornerradius=7, textposition="outside", textfont=dict(color="#F7F3EC"))
             fig_imp.update_layout(height=420, bargap=0.25, coloraxis_showscale=False)
@@ -897,7 +865,7 @@ def _render_analytics():
 
 
 def _render_model_evaluation():
-    """Statistical fidelity evaluation supporting saved 5k report and live 10k-50k+ cohorts."""
+    """Minimal, easy-to-understand synthetic data quality evaluation."""
     from src.evaluation import (
         CATEGORICAL_COLUMNS,
         DATASET_NAMES,
@@ -913,34 +881,32 @@ def _render_model_evaluation():
     )
 
     _render_section_header(
-        "Fidelity & Statistical Benchmarking",
+        "Quality Check",
         "Synthetic Data Quality Evaluation",
-        "Compare empirical distributions between the baseline simulated dataset and either the saved benchmark or your live-generated cohort.",
+        "Check how closely synthetic data matches the baseline telecom dataset.",
         accent="evaluation",
     )
 
     live_generated = st.session_state.get("preview_synthetic_data")
-    eval_options = ["Saved Benchmark Report (5,000 rows)"]
+    eval_options = ["Saved Benchmark (5,000 rows)"]
     if live_generated is not None and not live_generated.empty:
-        eval_options.insert(0, f"Live Generated Cohort ({len(live_generated):,} rows)")
+        eval_options.insert(0, f"Live Generated ({len(live_generated):,} rows)")
 
-    eval_source = st.selectbox("Evaluation Target Dataset", eval_options, key="eval_target_source")
+    eval_source = st.selectbox("Compare Baseline Against", eval_options, key="eval_target_source")
 
     try:
         original_raw = _load_dataset(ORIGINAL_DATA_PATH)
         if eval_source.startswith("Live Generated") and live_generated is not None:
             synthetic_raw = live_generated.copy()
             metrics = load_metrics(str(METRICS_PATH), _file_version(METRICS_PATH))
-            with st.spinner(f"Evaluating {len(synthetic_raw):,} live-generated records..."):
+            with st.spinner(f"Evaluating {len(synthetic_raw):,} records..."):
                 report = evaluate_datasets(original_raw, synthetic_raw, metrics)
                 report_json = json.dumps(report, indent=2)
-            st.success(f"Live evaluation completed on {len(synthetic_raw):,} newly generated records.")
         else:
             synthetic_raw = _load_dataset(SYNTHETIC_DATA_PATH)
             report = _load_evaluation_bundle(str(EVALUATION_REPORT_PATH), _file_version(EVALUATION_REPORT_PATH))
             with EVALUATION_REPORT_PATH.open("r", encoding="utf-8") as report_file:
                 report_json = report_file.read()
-            st.success("Evaluation report loaded successfully.")
     except Exception as error:
         _show_friendly_error("Evaluation could not be completed.", error)
         return
@@ -951,41 +917,51 @@ def _render_model_evaluation():
     churn_difference = report["churn_distribution"]["absolute_percentage_point_difference"]
 
     with st.container(border=True):
-        summary = st.columns(5)
-        summary[0].metric("Features evaluated", len(NUMERICAL_COLUMNS) + len(CATEGORICAL_COLUMNS))
-        summary[1].metric("Average numerical KS", f"{sum(ks_values) / len(ks_values):.3f}")
-        summary[2].metric("Average categorical TVD", f"{sum(tvd_values) / len(tvd_values):.3f}")
-        summary[3].metric("Correlation difference", f"{correlation_difference:.3f}" if correlation_difference is not None else "—")
-        summary[4].metric("Churn rate difference", f"{churn_difference:.2f} pp")
+        summary = st.columns(4)
+        summary[0].metric(
+            "Numeric Match (KS)",
+            f"{sum(ks_values) / len(ks_values):.3f}",
+            help="Lower is better (0 = identical numerical distributions).",
+        )
+        summary[1].metric(
+            "Category Match (TVD)",
+            f"{sum(tvd_values) / len(tvd_values):.3f}",
+            help="Lower is better (0 = identical category proportions).",
+        )
+        summary[2].metric(
+            "Correlation Gap",
+            f"{correlation_difference:.3f}" if correlation_difference is not None else "—",
+            help="Average difference in feature-to-feature relationships.",
+        )
+        summary[3].metric(
+            "Churn Rate Gap",
+            f"{churn_difference:.2f} pp",
+            help="Percentage-point difference in overall churn rate.",
+        )
 
     tab_checks, tab_num, tab_cat, tab_churn = st.tabs(
-        ["Quality Checks", "Numerical & KS", "Categories & Correlations", "Churn & Model Metrics"]
+        ["Data Health", "Numeric Match", "Categories & Correlations", "Churn & Model Accuracy"]
     )
 
     with tab_checks:
-        st.subheader("Dataset quality checks")
         check_rows = []
         for key, title in [("original", DATASET_NAMES["original"]), ("synthetic", DATASET_NAMES["synthetic"])]:
             check = report["validation_results"][key]
+            schema_ok = (
+                check["required_columns_present"]
+                and check["column_names_consistent"]
+                and check["numeric_columns_convertible"]
+                and check["valid_churn_labels"]
+            )
             check_rows.append({
                 "Dataset": title,
-                "Records": check["records"],
-                "Columns": check["columns"],
-                "Missing values": check["missing_values"],
+                "Records": f"{check['records']:,}",
+                "Missing Values": check["missing_values"],
                 "Duplicate IDs": check["duplicate_customer_ids"],
-                "Required columns present": check["required_columns_present"],
-                "Column names consistent": check["column_names_consistent"],
-                "Out-of-range values": sum(check["out_of_range_values_by_column"].values()),
-                "Invalid categories": sum(len(values) for values in check["invalid_categories_by_column"].values()),
-                "Numeric types valid": check["numeric_columns_convertible"],
-                "Categorical values are text": check["categorical_columns_are_text"],
-                "Valid churn labels": check["valid_churn_labels"],
+                "Out-of-Range": sum(check["out_of_range_values_by_column"].values()),
+                "Valid Schema": "Pass" if schema_ok else "Check",
             })
         st.dataframe(pd.DataFrame(check_rows), use_container_width=True, hide_index=True)
-
-        with st.expander("Category mappings used for comparisons"):
-            st.write(" ".join(report["category_normalization"]))
-            st.json(report["raw_categorical_values"])
 
         st.download_button(
             "Download Evaluation Report",
@@ -996,10 +972,14 @@ def _render_model_evaluation():
         )
 
     with tab_num:
-        st.subheader("Numerical comparison & KS similarity")
         _plot(build_ks_chart(report), key="evaluation_ks_chart")
 
-        numeric_feature = st.selectbox("Inspect a numerical feature distribution", NUMERICAL_COLUMNS, key="evaluation_numeric_feature")
+        numeric_feature = st.selectbox(
+            "Inspect Feature Distribution",
+            NUMERICAL_COLUMNS,
+            format_func=lambda c: c.replace("_", " ").title(),
+            key="evaluation_numeric_feature",
+        )
         original_for_charts = original_raw.copy()
         synthetic_for_charts = synthetic_raw.copy()
         original_for_charts["plan_type"] = original_for_charts["plan_type"].replace({"Basic": "Prepaid", "Standard": "Prepaid", "Premium": "Postpaid"})
@@ -1008,25 +988,21 @@ def _render_model_evaluation():
 
         numerical_rows = []
         for feature, values in report["numerical_statistics"].items():
-            row = {"Feature": feature.replace("_", " ").title()}
-            for label, side in [("Original", "original"), ("Synthetic", "synthetic")]:
-                row[f"{label} Mean"] = round(values[side]["mean"], 2)
-                row[f"{label} Median"] = round(values[side]["median"], 2)
-                row[f"{label} Std"] = round(values[side]["std"], 2)
-            row["Abs Mean Diff"] = round(values["absolute_mean_difference"], 2)
-            row["KS Statistic"] = round(report["ks_statistics"][feature]["statistic"], 4)
-            numerical_rows.append(row)
+            numerical_rows.append({
+                "Feature": feature.replace("_", " ").title(),
+                "Original Mean": round(values["original"]["mean"], 2),
+                "Synthetic Mean": round(values["synthetic"]["mean"], 2),
+                "Mean Diff": round(values["absolute_mean_difference"], 2),
+                "KS Score": round(report["ks_statistics"][feature]["statistic"], 3),
+            })
         st.dataframe(pd.DataFrame(numerical_rows), use_container_width=True, hide_index=True)
 
     with tab_cat:
-        st.subheader("Categorical distributions")
         cat_cols = st.columns(2)
         for idx, column in enumerate(CATEGORICAL_COLUMNS):
             with cat_cols[idx % 2]:
-                st.caption(f"{column.replace('_', ' ').title()} · TVD {report['categorical_tvd'][column]:.3f}")
                 _plot(build_categorical_chart(report, column), key=f"evaluation_category_{column}")
 
-        st.subheader("Pearson correlation comparison")
         left, right = st.columns(2)
         with left:
             _plot(build_correlation_heatmap(report["correlation_comparison"]["original_matrix"], "Original Data Correlation"), key="evaluation_original_corr")
@@ -1034,165 +1010,148 @@ def _render_model_evaluation():
             _plot(build_correlation_heatmap(report["correlation_comparison"]["synthetic_matrix"], "Synthetic Data Correlation"), key="evaluation_synthetic_corr")
 
     with tab_churn:
-        st.subheader("Churn distribution and group comparisons")
-        st.metric("Absolute overall churn-rate difference", f"{churn_difference:.2f} percentage points")
         _plot(build_churn_comparison_chart(report), key="evaluation_churn_chart")
         grp_cols = st.columns(3)
-        for idx, (group_column, heading) in enumerate([("plan_type", "Plan Type"), ("network_quality", "Network Quality"), ("complaints", "Complaint Count")]):
+        for idx, (group_column, heading) in enumerate([("plan_type", "Plan Type"), ("network_quality", "Network Quality"), ("complaints", "Complaints")]):
             with grp_cols[idx]:
-                st.markdown(f"**By {heading}**")
                 _plot(build_churn_group_chart(report, group_column), key=f"evaluation_churn_group_{group_column}")
 
-        st.subheader("Saved churn-model evaluation metrics")
         _plot(build_prediction_metrics_chart(report), key="evaluation_prediction_chart")
-        prediction_rows = []
-        for name, values in report["prediction_metric_comparison"].items():
-            if isinstance(values, dict):
-                prediction_rows.append({
-                    "Metric": name,
-                    "Original test": values["original_test"],
-                    "Synthetic exploratory": values["synthetic_exploratory"],
-                    "Synthetic minus original": values["synthetic_minus_original"],
-                })
-        st.dataframe(pd.DataFrame(prediction_rows), use_container_width=True, hide_index=True)
 
 
 def _render_api_hub():
-    """API Hub, Live Connection Diagnostics & 10k-50k REST API Tester."""
+    """Minimal API Hub organized cleanly into 3 tabs."""
     _render_section_header(
-        "Hybrid API Studio & Diagnostics",
+        "Services & Integrations",
         "API Hub & Connection Diagnostics",
-        "Check every model, dataset, FastAPI microservice, and external API connection, configure optional LLM keys, and test live REST generation.",
+        "Check live services, configure optional AI keys, and test the REST API.",
         accent="api",
     )
 
     api_cfg = _get_api_settings()
 
-    st.subheader("1. System Connection Health")
-    if st.button("Refresh Connection Status", key="api_refresh_checks"):
-        _cached_world_bank_metrics.clear()
-        _cached_public_seeds.clear()
-
-    checks = check_all_connections(
-        api_base_url=api_cfg["api_base_url"],
-        provider_label=api_cfg["llm_provider"],
-        api_key=api_cfg["llm_api_key"],
-    )
-    diag_cols = st.columns(2)
-    for idx, item in enumerate(checks):
-        badge_cls = "conn-badge-ok" if item["ok"] else "conn-badge-warn"
-        with diag_cols[idx % 2]:
-            st.markdown(
-                f"""
-                <div class="lumine-card" style="padding: 1.1rem 1.3rem; margin-bottom: 0.85rem;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-                    <span style="font-weight:500; color:#F2EDE4; font-size:0.95rem;">{item['component']}</span>
-                    <span class="{badge_cls}">{item['status']}</span>
-                  </div>
-                  <div style="font-family:'JetBrains Mono',monospace; font-size:0.64rem; color:#C4A882; text-transform:uppercase; letter-spacing:0.12em; margin-bottom:0.3rem;">{item['type']}</div>
-                  <div style="font-size:0.84rem; color:#8A8478;">{item['detail']}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    st.subheader("2. External AI / LLM API & FastAPI Settings")
-    with st.container(border=True):
-        cfg1, cfg2 = st.columns(2)
-        with cfg1:
-            provider = st.selectbox(
-                "AI / LLM Provider",
-                list(LLM_PROVIDERS.keys()),
-                index=list(LLM_PROVIDERS.keys()).index(api_cfg["llm_provider"]),
-                key="api_hub_provider_select",
-            )
-            st.session_state["llm_provider"] = provider
-            default_model = LLM_PROVIDERS[provider]["default_model"]
-            model_name = st.text_input("Model Name", value=api_cfg["llm_model"] or default_model, key="api_hub_model_input")
-            st.session_state["llm_model"] = model_name
-        with cfg2:
-            api_key = st.text_input(
-                "API Key (optional — Built-in Smart Engine works without a key)",
-                value=api_cfg["llm_api_key"],
-                type="password",
-                key="api_hub_key_input",
-            )
-            st.session_state["llm_api_key"] = api_key
-            base_url = st.text_input("FastAPI Server Base URL", value=api_cfg["api_base_url"], key="api_hub_fastapi_url")
-            st.session_state["api_base_url"] = base_url
-
-    st.subheader("3. Interactive REST API Tester")
-    tab_gen_api, tab_scen_api, tab_ext_api = st.tabs(
-        ["POST /api/v1/generate (10k+)", "POST /api/v1/ai-scenario", "Live Public Telecom APIs"]
+    tab_health, tab_settings, tab_tester = st.tabs(
+        ["System Health", "API Settings", "Test Endpoints"]
     )
 
-    with tab_gen_api:
-        st.caption(f"FastAPI Interactive Swagger Docs: {base_url.rstrip('/')}/docs")
-        test_rows = st.select_slider("Cohort Size to Test", options=[100, 1000, 5000, 10000, 25000, 50000], value=10000, key="api_test_rows")
-        test_mode = st.selectbox("Engine Mode", ["hybrid_api", "ctgan", "parametric_unlimited"], key="api_test_mode")
-        if st.button("Run Live API Generation Test", key="api_exec_gen_test"):
-            try:
-                if _check_fastapi_online(base_url):
-                    resp = requests.post(
-                        f"{base_url.rstrip('/')}/api/v1/generate",
-                        json={"rows": int(test_rows), "mode": test_mode, "preview_limit": 20, "use_public_api_seeds": True},
-                        timeout=120,
-                    )
-                    resp.raise_for_status()
-                    data = resp.json()
-                    st.success(f"FastAPI HTTP 200 OK — generated {data['rows_generated']:,} brand-new rows in {data['generation_seconds']}s!")
-                    st.json({k: v for k, v in data.items() if k != "records"})
-                    st.dataframe(pd.DataFrame(data["records"]), use_container_width=True)
-                else:
-                    demo_seed = _cached_public_seeds(30)
-                    model = None if test_mode == "parametric_unlimited" else load_ctgan_model(str(CTGAN_MODEL_PATH), _file_version(CTGAN_MODEL_PATH))
-                    df_out, sec = generate_synthetic_data(int(test_rows), save_path=None, model=model, mode=test_mode, demographic_seed=demo_seed)
-                    st.success(f"Embedded API Engine — generated {len(df_out):,} brand-new rows in {sec:.2f}s.")
-                    st.dataframe(df_out.head(20), use_container_width=True)
-            except Exception as error:
-                _show_friendly_error("API generation test failed.", error)
+    with tab_health:
+        if st.button("Refresh Status", key="api_refresh_checks"):
+            _cached_world_bank_metrics.clear()
+            _cached_public_seeds.clear()
 
-        st.code(
-            f'curl -X POST "{base_url.rstrip("/")}/api/v1/generate" \\\n'
-            '  -H "Content-Type: application/json" \\\n'
-            '  -d \'{"rows": 10000, "mode": "hybrid_api", "use_public_api_seeds": true, "preview_limit": 10}\'',
-            language="bash",
+        checks = check_all_connections(
+            api_base_url=api_cfg["api_base_url"],
+            provider_label=api_cfg["llm_provider"],
+            api_key=api_cfg["llm_api_key"],
         )
+        diag_cols = st.columns(2)
+        for idx, item in enumerate(checks):
+            badge_cls = "conn-badge-ok" if item["ok"] else "conn-badge-warn"
+            with diag_cols[idx % 2]:
+                st.markdown(
+                    f"""
+                    <div class="lumine-card" style="padding: 1rem 1.25rem; margin-bottom: 0.8rem;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+                        <span style="font-weight:500; color:#F2EDE4; font-size:0.95rem;">{item['component']}</span>
+                        <span class="{badge_cls}">{item['status']}</span>
+                      </div>
+                      <div style="font-size:0.84rem; color:#CFC7BA;">{item['detail']}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
-    with tab_scen_api:
-        prompt_test = st.text_input(
-            "Test Scenario Prompt",
-            value="Simulate 10,000 customers under a 5G tariff hike with high network congestion",
-            key="api_scen_prompt_test",
-        )
-        if st.button("Generate Scenario JSON", key="api_exec_scen_test"):
-            scen_res = generate_ai_scenario(
-                prompt=prompt_test,
-                provider_label=provider,
-                api_key=api_key,
-                model_name=model_name,
+    with tab_settings:
+        with st.container(border=True):
+            cfg1, cfg2 = st.columns(2)
+            with cfg1:
+                provider = st.selectbox(
+                    "AI / LLM Provider",
+                    list(LLM_PROVIDERS.keys()),
+                    index=list(LLM_PROVIDERS.keys()).index(api_cfg["llm_provider"]),
+                    key="api_hub_provider_select",
+                )
+                st.session_state["llm_provider"] = provider
+                default_model = LLM_PROVIDERS[provider]["default_model"]
+                model_name = st.text_input("Model Name", value=api_cfg["llm_model"] or default_model, key="api_hub_model_input")
+                st.session_state["llm_model"] = model_name
+            with cfg2:
+                api_key = st.text_input(
+                    "API Key (optional)",
+                    value=api_cfg["llm_api_key"],
+                    type="password",
+                    key="api_hub_key_input",
+                )
+                st.session_state["llm_api_key"] = api_key
+                base_url = st.text_input("FastAPI Base URL", value=api_cfg["api_base_url"], key="api_hub_fastapi_url")
+                st.session_state["api_base_url"] = base_url
+
+    with tab_tester:
+        sub_gen, sub_scen, sub_ext = st.tabs(["Generate Data", "AI Scenario", "Public Telecom Data"])
+
+        with sub_gen:
+            t1, t2 = st.columns(2)
+            with t1:
+                test_rows = st.select_slider("Rows", options=[100, 1000, 5000, 10000, 25000, 50000], value=5000, key="api_test_rows")
+            with t2:
+                test_mode = st.selectbox("Engine Mode", ["hybrid_api", "ctgan", "parametric_unlimited"], key="api_test_mode")
+            if st.button("Run Generation Test", key="api_exec_gen_test", type="primary"):
+                try:
+                    if _check_fastapi_online(base_url):
+                        resp = requests.post(
+                            f"{base_url.rstrip('/')}/api/v1/generate",
+                            json={"rows": int(test_rows), "mode": test_mode, "preview_limit": 20, "use_public_api_seeds": True},
+                            timeout=120,
+                        )
+                        resp.raise_for_status()
+                        data = resp.json()
+                        st.success(f"Generated {data['rows_generated']:,} rows in {data['generation_seconds']}s via FastAPI.")
+                        st.dataframe(pd.DataFrame(data["records"]), use_container_width=True, hide_index=True)
+                    else:
+                        demo_seed = _cached_public_seeds(30)
+                        model = None if test_mode == "parametric_unlimited" else load_ctgan_model(str(CTGAN_MODEL_PATH), _file_version(CTGAN_MODEL_PATH))
+                        df_out, sec = generate_synthetic_data(int(test_rows), save_path=None, model=model, mode=test_mode, demographic_seed=demo_seed)
+                        st.success(f"Generated {len(df_out):,} rows in {sec:.2f}s.")
+                        st.dataframe(df_out.head(20), use_container_width=True, hide_index=True)
+                except Exception as error:
+                    _show_friendly_error("API generation test failed.", error)
+
+            with st.expander("Show cURL Example"):
+                st.code(
+                    f'curl -X POST "{base_url.rstrip("/")}/api/v1/generate" \\\n'
+                    '  -H "Content-Type: application/json" \\\n'
+                    '  -d \'{"rows": 10000, "mode": "hybrid_api", "preview_limit": 10}\'',
+                    language="bash",
+                )
+
+        with sub_scen:
+            prompt_test = st.text_input(
+                "Scenario Prompt",
+                value="5G tariff hike with high network congestion",
+                key="api_scen_prompt_test",
             )
-            st.json(scen_res)
+            if st.button("Generate Scenario", key="api_exec_scen_test", type="primary"):
+                scen_res = generate_ai_scenario(
+                    prompt=prompt_test,
+                    provider_label=provider,
+                    api_key=api_key,
+                    model_name=model_name,
+                )
+                st.json(scen_res)
 
-    with tab_ext_api:
-        wb = _cached_world_bank_metrics()
-        ru = _cached_public_seeds(35)
-        e1, e2 = st.columns(2)
-        with e1:
-            st.markdown("##### World Bank Telecom Indicators API")
-            st.json(wb)
+        with sub_ext:
+            wb = _cached_world_bank_metrics()
             if wb.get("series"):
                 import plotly.express as px
                 wb_df = pd.DataFrame(wb["series"]).sort_values("year")
                 fig_wb = px.area(
                     wb_df, x="year", y="value", markers=True,
-                    title="India Mobile Subscriptions / 100 People (Live API)",
-                    color_discrete_sequence=["#C4A882"],
+                    title="India Mobile Subscriptions per 100 People (World Bank Live API)",
+                    color_discrete_sequence=["#E2C28E"],
                 )
-                st.plotly_chart(style_editorial_chart(fig_wb), use_container_width=True, key="api_wb_chart")
-        with e2:
-            st.markdown("##### RandomUser.me Live Demographic Seed API")
-            st.json(ru)
+                _plot(fig_wb, key="api_wb_chart")
+            else:
+                st.caption("Live World Bank telecom series unavailable offline.")
 
 
 NAV_DISPLAY_LABELS = {
