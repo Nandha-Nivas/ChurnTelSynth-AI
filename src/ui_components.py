@@ -796,13 +796,13 @@ def style_editorial_chart(fig):
 
 
 def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_cohort_str: str = "0"):
-    """Seamlessly blended, pure-looping comical action-anime battle between two SIM carriers."""
+    """Seamless, natural, cinematic motion-graphic battle of two competing SIM carriers."""
     del churn_rate_pct, active_cohort_str
     html = """
     <!DOCTYPE html>
     <html>
     <head>
-      <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fraunces:ital,wght@0,500;1,500&family=DM+Sans:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,400&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
       <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -811,34 +811,22 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           color: #FFFFFF;
           overflow: hidden;
         }
-        /* Seamlessly blended onto the #1B1A18 page — ZERO boxy border! */
+        /* Seamlessly blended into #1B1A18 with feathered radial fade — zero box seams */
         .stage {
           position: relative;
           width: 100%;
-          max-width: 1020px;
-          height: 390px;
+          max-width: 1040px;
+          height: 375px;
           margin: 0 auto;
-          background: radial-gradient(ellipse 68% 62% at 50% 50%, rgba(226, 194, 142, 0.11) 0%, rgba(27, 26, 24, 0) 72%);
+          background: transparent;
           overflow: hidden;
           display: flex;
           flex-direction: column;
-          justify-content: space-between;
-          padding: 12px 24px 10px 24px;
-          animation: screenShake 6.8s ease-in-out infinite;
+          justify-content: flex-end;
+          align-items: center;
+          padding-bottom: 12px;
         }
-
-        @keyframes screenShake {
-          0%, 22%, 29%, 47%, 55%, 64%, 100% { transform: translate(0, 0); }
-          24% { transform: translate(-5px, 3px); }
-          26% { transform: translate(5px, -3px); }
-          49% { transform: translate(-6px, -4px); }
-          51% { transform: translate(6px, 4px); }
-          53% { transform: translate(-4px, 2px); }
-          60% { transform: translate(-7px, 4px); }
-          62% { transform: translate(7px, -4px); }
-        }
-
-        #fxCanvas {
+        #battleCanvas {
           position: absolute;
           inset: 0;
           width: 100%;
@@ -846,208 +834,82 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           pointer-events: none;
           z-index: 1;
         }
-
-        .arena {
-          position: relative;
+        /* Two Photorealistic 3D Brushed-Metal SIM Cards Positioned by Smooth Physics */
+        .sim-shell {
+          position: absolute;
+          top: 50%;
           z-index: 4;
-          flex: 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        /* Anime 5G Kamehameha Energy Beam */
-        .beam {
-          position: absolute;
-          right: calc(50% - 75px);
-          height: 34px;
-          width: 0px;
-          border-radius: 99px;
-          background: linear-gradient(180deg, #FFFFFF 0%, #E2C28E 45%, #D4A359 100%);
-          box-shadow: 0 0 28px #E2C28E, 0 0 60px rgba(226, 194, 142, 0.75);
-          opacity: 0;
-          z-index: 5;
-          transform-origin: right center;
-          animation: fireBeam 6.8s ease-out infinite;
-        }
-        @keyframes fireBeam {
-          0%, 54% { width: 0; opacity: 0; transform: scaleY(0.4); }
-          57% { width: 260px; opacity: 1; transform: scaleY(1.25); }
-          68% { width: 320px; opacity: 0.95; transform: scaleY(0.95); }
-          74% { width: 340px; opacity: 0; transform: scaleY(0.2); }
-          100% { width: 0; opacity: 0; }
-        }
-
-        /* Comic Impact Burst ("POW!!", "5G K.O.!!") */
-        .sfx {
-          position: absolute;
-          font-family: 'Bangers', 'DM Sans', sans-serif;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          pointer-events: none;
-          z-index: 12;
-          opacity: 0;
-          text-shadow: 3px 3px 0 #181613, -1px -1px 0 #181613;
-        }
-        .sfx-pow {
-          font-size: 46px;
-          color: #E2C28E;
-          transform: rotate(-10deg) scale(0.3);
-          animation: popPow 6.8s cubic-bezier(0.18, 0.89, 0.32, 1.28) infinite;
-        }
-        .sfx-ko {
-          font-size: 52px;
-          color: #E8876D;
-          left: calc(50% - 250px);
-          top: 52px;
-          transform: rotate(-14deg) scale(0.3);
-          animation: popKo 6.8s cubic-bezier(0.18, 0.89, 0.32, 1.28) infinite;
-        }
-        @keyframes popPow {
-          0%, 21% { opacity: 0; transform: rotate(-10deg) scale(0.2); }
-          25% { opacity: 1; transform: rotate(-8deg) scale(1.2); }
-          33% { opacity: 0; transform: rotate(-4deg) scale(1.45); }
-          47% { opacity: 0; transform: rotate(8deg) scale(0.2); }
-          50% { opacity: 1; transform: rotate(10deg) scale(1.3); }
-          56% { opacity: 0; transform: rotate(12deg) scale(1.5); }
-          100% { opacity: 0; }
-        }
-        @keyframes popKo {
-          0%, 58% { opacity: 0; transform: rotate(-14deg) scale(0.2); }
-          63% { opacity: 1; transform: rotate(-10deg) scale(1.18); }
-          84% { opacity: 1; transform: rotate(-10deg) scale(1.05); }
-          92%, 100% { opacity: 0; transform: rotate(-10deg) scale(0.8); }
-        }
-
-        /* Fighter Wrapper (holds HP bar + Speech Bubble + Anime SIM Character) */
-        .fighter {
-          position: absolute;
           display: flex;
           flex-direction: column;
           align-items: center;
-          z-index: 6;
-          will-change: transform;
+          will-change: transform, opacity;
         }
-        .fighter-a {
-          left: calc(50% - 315px);
-          animation: animeLeft 6.8s cubic-bezier(0.22, 0.85, 0.36, 1) infinite;
-        }
-        .fighter-b {
-          right: calc(50% - 315px);
-          animation: animeRight 6.8s cubic-bezier(0.22, 0.85, 0.36, 1) infinite;
-        }
-
-        @keyframes animeLeft {
-          0%   { transform: translate(0px, 0px) rotate(-6deg); opacity: 1; }
-          16%  { transform: translate(-20px, -10px) rotate(-12deg) scale(1.02); }
-          24%  { transform: translate(92px, -6px) rotate(12deg) scale(1.06); }
-          34%  { transform: translate(-12px, 6px) rotate(-10deg); }
-          45%  { transform: translate(-24px, -12px) rotate(-14deg); }
-          49%  { transform: translate(86px, -4px) rotate(10deg) scale(1.04); }
-          59%  { transform: translate(-34px, 4px) rotate(-18deg); }
-          67%  { transform: translate(-115px, -38px) rotate(-42deg) scale(0.88); opacity: 0.85; }
-          79%  { transform: translate(-130px, 28px) rotate(-64deg) scale(0.84); opacity: 0.62; }
-          90%  { transform: translate(-130px, 28px) rotate(-64deg) scale(0.84); opacity: 0.62; }
-          100% { transform: translate(0px, 0px) rotate(-6deg); opacity: 1; }
-        }
-
-        @keyframes animeRight {
-          0%   { transform: translate(0px, 0px) rotate(6deg); }
-          16%  { transform: translate(20px, -10px) rotate(12deg) scale(1.02); }
-          24%  { transform: translate(-92px, -6px) rotate(-12deg) scale(1.06); }
-          34%  { transform: translate(16px, 4px) rotate(8deg); }
-          45%  { transform: translate(28px, -14px) rotate(14deg); }
-          49%  { transform: translate(-96px, -6px) rotate(-10deg) scale(1.08); }
-          56%  { transform: translate(22px, -8px) rotate(6deg) scale(1.1); }
-          74%  { transform: translate(-70px, -14px) rotate(0deg) scale(1.1); }
-          90%  { transform: translate(-70px, -14px) rotate(0deg) scale(1.1); }
-          100% { transform: translate(0px, 0px) rotate(6deg); }
-        }
-
-        /* Manga Speech Bubble */
-        .bubble {
-          font-family: 'Bangers', 'DM Sans', sans-serif;
-          font-size: 15px;
-          letter-spacing: 0.06em;
-          padding: 5px 12px;
-          border-radius: 99px;
-          margin-bottom: 10px;
-          white-space: nowrap;
-          position: relative;
-          box-shadow: 0 6px 16px rgba(0,0,0,0.45);
-        }
-        .bubble-a {
-          background: #2C1815;
-          border: 1.5px solid #E8876D;
-          color: #FFD5C8;
-        }
-        .bubble-b {
-          background: #2B2418;
-          border: 1.5px solid #E2C28E;
-          color: #FFF3DC;
-        }
-
-        /* Mini Fighting Game HP / Signal Bar */
-        .hp-wrap {
-          width: 170px;
-          margin-bottom: 8px;
-        }
-        .hp-meta {
+        .sig-row {
           display: flex;
-          justify-content: space-between;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 12px;
           font-family: 'JetBrains Mono', monospace;
-          font-size: 8.5px;
-          letter-spacing: 0.08em;
+          font-size: 9.5px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
           color: #CFC7BA;
-          margin-bottom: 3px;
         }
-        .hp-track {
-          height: 6px;
-          background: #2D2A26;
-          border: 1px solid #4A453E;
-          border-radius: 99px;
+        .bars {
+          display: inline-flex;
+          align-items: flex-end;
+          gap: 2.5px;
+          height: 11px;
+        }
+        .b { width: 3px; border-radius: 1px; background: rgba(255,255,255,0.16); transition: background 0.35s ease; }
+        .b.on-rust { background: #E8876D; box-shadow: 0 0 6px rgba(232,135,109,0.7); }
+        .b.on-gold { background: #E2C28E; box-shadow: 0 0 6px rgba(226,194,142,0.75); }
+
+        .sim {
+          width: 218px;
+          height: 134px;
+          border-radius: 15px;
+          clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
+          padding: 16px 20px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          position: relative;
           overflow: hidden;
         }
-        .hp-a {
-          height: 100%;
-          background: linear-gradient(90deg, #E8876D, #C9513E);
-          animation: hpDrop 6.8s ease-out infinite;
+        /* Realistic brushed metallic light sweep */
+        .sim::after {
+          content: '';
+          position: absolute;
+          top: -30%;
+          left: -75%;
+          width: 48%;
+          height: 160%;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.20), transparent);
+          transform: skewX(-24deg);
+          animation: sheen 5.2s ease-in-out infinite;
+          pointer-events: none;
         }
-        .hp-b {
-          height: 100%;
-          width: 96%;
-          background: linear-gradient(90deg, #E2C28E, #69BDB4);
-        }
-        @keyframes hpDrop {
-          0%, 24% { width: 88%; }
-          32%, 49% { width: 52%; }
-          62%, 90% { width: 10%; }
-          100% { width: 88%; }
+        @keyframes sheen {
+          0%, 62% { left: -75%; }
+          100% { left: 150%; }
         }
 
-        /* Expressive Anime SIM Card Bodies */
-        .sim {
-          width: 204px;
-          height: 126px;
-          border-radius: 14px;
-          clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
-          padding: 13px 16px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          position: relative;
-          box-shadow: 0 22px 44px rgba(0, 0, 0, 0.52);
-        }
         .sim-a {
-          background: linear-gradient(135deg, #7A332A 0%, #461D18 58%, #251311 100%);
-          border: 1.5px solid rgba(232, 135, 109, 0.85);
-          color: #FFFFFF;
+          background:
+            radial-gradient(circle at 20% 20%, rgba(232, 135, 109, 0.25), transparent 55%),
+            linear-gradient(135deg, #5D2922 0%, #371814 55%, #1E1110 100%);
+          border: 1px solid rgba(232, 135, 109, 0.55);
+          box-shadow: 0 24px 54px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+          color: #F7F3EC;
         }
         .sim-b {
-          background: linear-gradient(135deg, #F1D9B0 0%, #C29D6B 55%, #634E32 100%);
-          border: 1.5px solid #FFF4DE;
+          background:
+            radial-gradient(circle at 80% 20%, rgba(255, 248, 232, 0.45), transparent 52%),
+            linear-gradient(135deg, #EAD1A6 0%, #BC9969 52%, #685134 100%);
+          border: 1px solid rgba(255, 248, 235, 0.65);
+          box-shadow: 0 24px 58px rgba(0, 0, 0, 0.62), 0 0 38px rgba(226, 194, 142, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.45);
           color: #181613;
-          box-shadow: 0 0 34px rgba(226, 194, 142, 0.28), 0 22px 44px rgba(0, 0, 0, 0.5);
         }
 
         .sim-top {
@@ -1056,220 +918,326 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           align-items: center;
         }
         .chip {
-          width: 34px; height: 26px; border-radius: 4px;
-          background: linear-gradient(135deg, #FBF0C4 0%, #D4B483 55%, #846A44 100%);
-          border: 1px solid rgba(20, 18, 15, 0.45);
+          width: 40px;
+          height: 30px;
+          border-radius: 5px;
+          background: linear-gradient(135deg, #FCF2C9 0%, #D5B37E 52%, #866B44 100%);
+          border: 1px solid rgba(20, 18, 15, 0.42);
           position: relative;
+          box-shadow: inset 0 1px 1px rgba(255,255,255,0.55);
         }
-        .chip::before { content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(20,18,15,0.45); }
-        .chip::after { content:''; position:absolute; top:0; bottom:0; left:50%; width:1px; background:rgba(20,18,15,0.45); }
-
-        /* Comical Anime Eyes right on the SIM cards! */
-        .face {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-        .eye-a {
-          width: 14px; height: 9px; background: #FFFFFF; border-radius: 2px 2px 9px 9px;
-          position: relative; transform: rotate(16deg); border: 1.5px solid #181613;
-        }
-        .eye-a.r { transform: rotate(-16deg); }
-        .eye-a::after {
-          content: ''; position: absolute; width: 5px; height: 5px; background: #181613;
-          border-radius: 50%; top: 1px; right: 2px;
+        .chip::before { content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(20,18,15,0.38); }
+        .chip::after { content:''; position:absolute; top:0; bottom:0; left:50%; width:1px; background:rgba(20,18,15,0.38); }
+        .chip-core {
+          position: absolute; left: 50%; top: 50%; width: 14px; height: 11px;
+          transform: translate(-50%, -50%);
+          border: 1px solid rgba(20,18,15,0.35); border-radius: 2px;
         }
 
-        /* Cool Anime Shades on Carrier B 5G! */
-        .shades {
-          display: flex;
-          align-items: center;
-          gap: 3px;
+        .net-tag {
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 10px;
+          font-weight: 500;
+          letter-spacing: 0.1em;
+          opacity: 0.9;
         }
-        .lens {
-          width: 19px; height: 10px;
-          background: #181613;
-          border-radius: 2px 2px 6px 6px;
-          border: 1px solid #E2C28E;
+        .sim-title { font-size: 14.5px; font-weight: 700; letter-spacing: 0.08em; }
+        .sim-sub { font-size: 11px; opacity: 0.82; margin-top: 2px; }
+
+        .caption {
           position: relative;
-          overflow: hidden;
-        }
-        .lens::after {
-          content: ''; position: absolute; width: 6px; height: 14px;
-          background: rgba(255,255,255,0.45); transform: rotate(24deg); left: 3px; top: -2px;
-        }
-        .bridge { width: 5px; height: 2px; background: #181613; }
-
-        .sim-name { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; }
-        .sim-sub { font-size: 11px; opacity: 0.85; }
-
-        /* Dizzy Anime Stars on Carrier A during K.O. */
-        .dizzy {
-          position: absolute;
-          top: -18px;
-          right: 12px;
-          font-size: 18px;
-          opacity: 0;
-          animation: showDizzy 6.8s linear infinite;
-        }
-        @keyframes showDizzy {
-          0%, 60% { opacity: 0; transform: rotate(0deg); }
-          66%, 88% { opacity: 1; transform: rotate(360deg); }
-          94%, 100% { opacity: 0; }
-        }
-
-        .bottom-line {
-          position: relative;
-          z-index: 4;
-          text-align: center;
+          z-index: 6;
           font-family: 'Fraunces', serif;
           font-style: italic;
-          font-size: 15px;
+          font-size: 14.5px;
           color: #CFC7BA;
+          letter-spacing: 0.01em;
+          text-align: center;
+          transition: opacity 0.35s ease;
         }
       </style>
     </head>
     <body>
       <div class="stage">
-        <canvas id="fxCanvas"></canvas>
+        <canvas id="battleCanvas"></canvas>
 
-        <div class="arena">
-          <div class="sfx sfx-pow" id="sfxPow">CLANG!!</div>
-          <div class="sfx sfx-ko">CHURNED!! K.O.</div>
-          <div class="beam"></div>
-
-          <!-- Fighter A: Panicking Legacy 4G SIM -->
-          <div class="fighter fighter-a">
-            <div class="bubble bubble-a" id="bubA">₹699 4G ATTACK!!</div>
-            <div class="hp-wrap">
-              <div class="hp-meta"><span>LEGACY 4G</span><span>1 BAR</span></div>
-              <div class="hp-track"><div class="hp-a"></div></div>
-            </div>
-            <div class="sim sim-a">
-              <div class="dizzy">💫⭐</div>
-              <div class="sim-top">
-                <div class="chip"></div>
-                <div class="face"><div class="eye-a"></div><div class="eye-a r"></div></div>
-              </div>
-              <div>
-                <div class="sim-name">CARRIER A · 4G</div>
-                <div class="sim-sub">₹699/mo · Buffering...</div>
-              </div>
+        <!-- Carrier A · Legacy 4G -->
+        <div class="sim-shell" id="shellA">
+          <div class="sig-row">
+            <span id="lblA">LEGACY 4G</span>
+            <div class="bars" id="barsA">
+              <div class="b on-rust" style="height:4px;"></div>
+              <div class="b on-rust" style="height:6px;"></div>
+              <div class="b" style="height:8px;"></div>
+              <div class="b" style="height:11px;"></div>
             </div>
           </div>
-
-          <!-- Fighter B: Cool Anime 5G+ SIM -->
-          <div class="fighter fighter-b">
-            <div class="bubble bubble-b" id="bubB">TRUE 5G BEAM!!</div>
-            <div class="hp-wrap">
-              <div class="hp-meta"><span>NEW 5G PLAN</span><span>MAX 5G</span></div>
-              <div class="hp-track"><div class="hp-b"></div></div>
+          <div class="sim sim-a">
+            <div class="sim-top">
+              <div class="chip"><div class="chip-core"></div></div>
+              <span class="net-tag">4G · LTE</span>
             </div>
-            <div class="sim sim-b">
-              <div class="sim-top">
-                <div class="chip"></div>
-                <div class="shades"><div class="lens"></div><div class="bridge"></div><div class="lens"></div></div>
-              </div>
-              <div>
-                <div class="sim-name">CARRIER B · 5G+</div>
-                <div class="sim-sub">₹449/mo · Unlimited 5G</div>
-              </div>
+            <div>
+              <div class="sim-title">CARRIER A</div>
+              <div class="sim-sub">Legacy Tariff · ₹699/mo</div>
             </div>
           </div>
         </div>
 
-        <div class="bottom-line">When rival telecom plans battle for subscribers — simulate churn before rollout.</div>
+        <!-- Carrier B · Next-Gen 5G+ -->
+        <div class="sim-shell" id="shellB">
+          <div class="sig-row">
+            <span id="lblB">5G+ NETWORK</span>
+            <div class="bars" id="barsB">
+              <div class="b on-gold" style="height:4px;"></div>
+              <div class="b on-gold" style="height:6px;"></div>
+              <div class="b on-gold" style="height:8px;"></div>
+              <div class="b on-gold" style="height:11px;"></div>
+            </div>
+          </div>
+          <div class="sim sim-b">
+            <div class="sim-top">
+              <div class="chip"><div class="chip-core"></div></div>
+              <span class="net-tag">5G+ · PRO</span>
+            </div>
+            <div>
+              <div class="sim-title">CARRIER B</div>
+              <div class="sim-sub">Smart 5G Plan · ₹449/mo</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="caption" id="cap">Rival telecom plans competing in real time — simulate churn before rollout.</div>
       </div>
 
       <script>
-        const canvas = document.getElementById('fxCanvas');
+        const canvas = document.getElementById('battleCanvas');
         const ctx = canvas.getContext('2d');
-        const bubA = document.getElementById('bubA');
-        const bubB = document.getElementById('bubB');
-        const sfxPow = document.getElementById('sfxPow');
+        const shellA = document.getElementById('shellA');
+        const shellB = document.getElementById('shellB');
+        const barsA = document.querySelectorAll('#barsA .b');
+        const lblA = document.getElementById('lblA');
+        const lblB = document.getElementById('lblB');
+        const cap = document.getElementById('cap');
 
-        let w, h;
+        let w = 960, h = 375;
         function resize() {
           w = canvas.width = canvas.parentElement.clientWidth || 960;
-          h = canvas.height = canvas.parentElement.clientHeight || 390;
+          h = canvas.height = canvas.parentElement.clientHeight || 375;
         }
         resize();
         window.addEventListener('resize', resize);
 
-        // Anime speedlines + clash sparks
-        const rays = Array.from({ length: 34 }, (_, i) => ({
-          angle: (i / 34) * Math.PI * 2,
-          len: 0.24 + Math.random() * 0.22,
-          speed: 0.008 + Math.random() * 0.012
-        }));
-        const sparks = Array.from({ length: 28 }, () => ({
-          x: 0.5, y: 0.5,
-          vx: (Math.random() - 0.5) * 8,
-          vy: (Math.random() - 0.5) * 6,
-          r: 1.5 + Math.random() * 2.5,
-          gold: Math.random() > 0.35
+        // Smooth migrating subscriber light particles
+        const particles = Array.from({ length: 42 }, (_, i) => ({
+          t: Math.random(),
+          speed: 0.0028 + Math.random() * 0.0038,
+          arc: (Math.random() - 0.5) * 145,
+          size: 1.5 + Math.random() * 2.2,
+          gold: i % 3 !== 0
         }));
 
-        const CYCLE = 6800;
-        const start = performance.now();
+        // Clash spark embers
+        const sparks = Array.from({ length: 30 }, () => ({
+          x: 0, y: 0, vx: 0, vy: 0, life: 0, gold: true
+        }));
 
-        function loop(now) {
-          const p = ((now - start) % CYCLE) / CYCLE;
+        function burstSparks(cx, cy, count) {
+          let spawned = 0;
+          for (const s of sparks) {
+            if (s.life <= 0 && spawned < count) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 1.6 + Math.random() * 4.4;
+              s.x = cx; s.y = cy;
+              s.vx = Math.cos(ang) * spd;
+              s.vy = Math.sin(ang) * spd;
+              s.life = 1.0;
+              s.gold = Math.random() > 0.35;
+              spawned++;
+            }
+          }
+        }
+
+        const CYCLE = 7200;
+        let lastPhase = -1;
+        const t0 = performance.now();
+
+        function easeInOut(x) {
+          return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        }
+
+        function draw(now) {
+          const elapsed = now - t0;
+          const p = (elapsed % CYCLE) / CYCLE;
           ctx.clearRect(0, 0, w, h);
 
-          // Update comic dialogue bubbles synced with battle choreography
+          const cx = w * 0.5;
+          const cy = h * 0.48;
+          const baseSpread = Math.min(245, w * 0.25);
+
+          // Natural damped choreography:
+          // 0.00-0.22: poised glide inward
+          // 0.22-0.36: dynamic clash 1 + recoil
+          // 0.36-0.56: power surge & clash 2 (5G overpowers 4G)
+          // 0.56-0.86: Carrier A drifts back (weak signal), Carrier B takes center glow
+          // 0.86-1.00: smooth reset
+          let ax, ay, arot, aop = 1, bx, by, brot, bscale = 1, clashGlow = 0, beamPower = 0;
+
           if (p < 0.22) {
-            bubA.textContent = 'STAY ON ₹699 4G!!';
-            bubB.textContent = '₹449 5G — SWITCH!!';
-          } else if (p < 0.48) {
-            bubA.textContent = 'HOLD MY SIGNAL!!';
-            bubB.textContent = 'TURBO 5G SLASH!!';
-            sfxPow.textContent = p < 0.35 ? 'CLANG!!' : 'ZAP!!';
-          } else if (p < 0.62) {
-            bubA.textContent = 'NANI?! 1 BAR?!';
-            bubB.textContent = '5G KAMEHAME-WAVE!!';
+            const k = easeInOut(p / 0.22);
+            ax = cx - baseSpread + k * 52;
+            bx = cx + baseSpread - k * 52;
+            ay = cy + Math.sin(elapsed * 0.003) * 5;
+            by = cy - Math.sin(elapsed * 0.003) * 5;
+            arot = -6 + k * 4;
+            brot = 6 - k * 4;
+          } else if (p < 0.36) {
+            const k = (p - 0.22) / 0.14;
+            const hit = Math.sin(k * Math.PI);
+            ax = cx - baseSpread + 52 + hit * 54;
+            bx = cx + baseSpread - 52 - hit * 54;
+            ay = cy - hit * 6;
+            by = cy - hit * 6;
+            arot = -2 + hit * 7;
+            brot = 2 - hit * 7;
+            clashGlow = hit;
+            if (lastPhase !== 1 && k > 0.35) { burstSparks(cx, cy, 14); lastPhase = 1; }
+          } else if (p < 0.58) {
+            const k = (p - 0.36) / 0.22;
+            const surge = Math.sin(k * Math.PI);
+            ax = cx - baseSpread + 32 + surge * 38;
+            bx = cx + baseSpread - 48 - surge * 64;
+            ay = cy + surge * 4;
+            by = cy - surge * 8;
+            arot = -5 + surge * 5;
+            brot = 5 - surge * 8;
+            beamPower = Math.pow(surge, 0.7);
+            clashGlow = surge * 1.15;
+            if (lastPhase !== 2 && k > 0.4) { burstSparks(cx - 20, cy, 20); lastPhase = 2; }
+          } else if (p < 0.86) {
+            const k = Math.min(1, easeInOut((p - 0.58) / 0.14));
+            ax = cx - baseSpread - k * 44;
+            bx = cx + baseSpread - 48 - k * 52;
+            ay = cy + k * 14;
+            by = cy - k * 8;
+            arot = -6 - k * 9;
+            brot = 2 * (1 - k);
+            aop = 1 - k * 0.42;
+            bscale = 1 + k * 0.06;
+            beamPower = Math.max(0, 1 - k * 1.4) * 0.65;
           } else {
-            bubA.textContent = 'GAAAH!! CHURNED!!';
-            bubB.textContent = 'SUBSCRIBER WON! ✨';
+            const k = easeInOut((p - 0.86) / 0.14);
+            ax = (cx - baseSpread - 44) * (1 - k) + (cx - baseSpread) * k;
+            bx = (cx + baseSpread - 100) * (1 - k) + (cx + baseSpread) * k;
+            ay = cy + 14 * (1 - k);
+            by = cy - 8 * (1 - k);
+            arot = -15 * (1 - k) + -6 * k;
+            brot = 6 * k;
+            aop = 0.58 + k * 0.42;
+            bscale = 1.06 - k * 0.06;
+            lastPhase = 0;
           }
 
-          // Radiating manga action speedlines (stronger during clash & beam!)
-          const intensity = (p > 0.20 && p < 0.72) ? 0.22 : 0.08;
-          const cx = w * 0.5, cy = h * 0.5;
-          const maxR = Math.hypot(cx, cy);
-          rays.forEach(r => {
-            r.angle += r.speed * (intensity > 0.15 ? 1.8 : 0.6);
-            const r1 = maxR * (0.58 + Math.sin(now * 0.005 + r.angle * 3) * 0.06);
-            const r2 = maxR;
+          // Update signal indicators & clean non-overlapping caption
+          const weak = p >= 0.52 && p < 0.90;
+          barsA.forEach((b, i) => { b.className = 'b' + (i < (weak ? 1 : 2) ? ' on-rust' : ''); });
+          lblA.textContent = weak ? 'WEAK SIGNAL' : 'LEGACY 4G';
+          lblB.textContent = weak ? 'SUBSCRIBER WON' : '5G+ NETWORK';
+          cap.textContent = weak
+            ? 'Higher speed & better value pull subscribers from Legacy 4G to Next-Gen 5G.'
+            : 'Rival telecom plans competing in real time — simulate churn before rollout.';
+
+          // Position both realistic SIM cards smoothly around center
+          shellA.style.left = (ax - 109) + 'px';
+          shellA.style.transform = `translateY(${ay - h * 0.5 - 82}px) rotate(${arot}deg)`;
+          shellA.style.opacity = aop.toFixed(2);
+
+          shellB.style.left = (bx - 109) + 'px';
+          shellB.style.transform = `translateY(${by - h * 0.5 - 82}px) rotate(${brot}deg) scale(${bscale.toFixed(3)})`;
+
+          // 1. Sleek Ambient Electromagnetic Signal Waves between carriers
+          for (let wIdx = 0; wIdx < 3; wIdx++) {
             ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(r.angle) * r1, cy + Math.sin(r.angle) * r1);
-            ctx.lineTo(cx + Math.cos(r.angle) * r2, cy + Math.sin(r.angle) * r2);
-            ctx.strokeStyle = `rgba(226, 194, 142, ${intensity})`;
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
-          });
-
-          // Flying golden/coral clash sparks during hits
-          const burst = (p > 0.22 && p < 0.35) || (p > 0.48 && p < 0.70);
-          sparks.forEach(s => {
-            if (burst) {
-              s.x += s.vx * 0.003;
-              s.y += s.vy * 0.003;
-              if (Math.hypot(s.x - 0.5, s.y - 0.5) > 0.45) { s.x = 0.5; s.y = 0.5; }
-              ctx.fillStyle = s.gold ? 'rgba(226, 194, 142, 0.85)' : 'rgba(232, 135, 109, 0.85)';
-              ctx.beginPath();
-              ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-              ctx.fill();
-            } else {
-              s.x = 0.5; s.y = 0.5;
+            const startX = ax + 70;
+            const endX = bx - 70;
+            const steps = 40;
+            for (let i = 0; i <= steps; i++) {
+              const u = i / steps;
+              const x = startX + (endX - startX) * u;
+              const env = Math.sin(u * Math.PI);
+              const amp = (10 + beamPower * 22 + wIdx * 5) * env;
+              const freq = 7 + wIdx * 2.5;
+              const y = cy + Math.sin(u * freq - elapsed * (0.0045 + wIdx * 0.0012) + wIdx) * amp;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
+            const grad = ctx.createLinearGradient(startX, cy, endX, cy);
+            grad.addColorStop(0, `rgba(232, 135, 109, ${0.18 + beamPower * 0.35})`);
+            grad.addColorStop(0.5, `rgba(226, 194, 142, ${0.32 + beamPower * 0.55})`);
+            grad.addColorStop(1, `rgba(105, 189, 180, ${0.22 + beamPower * 0.35})`);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = wIdx === 1 ? 2.2 : 1.2;
+            ctx.stroke();
+          }
+
+          // 2. Clean Luminous Collision Lens Flare + Concentric Shockwave Ring
+          if (clashGlow > 0.04) {
+            const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 88 * clashGlow + 20);
+            g.addColorStop(0, `rgba(255, 248, 232, ${clashGlow * 0.72})`);
+            g.addColorStop(0.35, `rgba(226, 194, 142, ${clashGlow * 0.35})`);
+            g.addColorStop(1, 'rgba(226, 194, 142, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 88 * clashGlow + 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = `rgba(226, 194, 142, ${clashGlow * 0.55})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 26 + (1 - clashGlow) * 95, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // 3. Smooth Curved Subscriber Migration Stream (Carrier A -> Carrier B)
+          particles.forEach(pt => {
+            pt.t += pt.speed * (weak ? 1.55 : 1.0);
+            if (pt.t > 1) pt.t = 0;
+            const u = pt.t;
+            const x0 = ax + 35, y0 = cy;
+            const x2 = bx - 35, y2 = cy;
+            const x1 = cx, y1 = cy + pt.arc;
+            const x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * x1 + u * u * x2;
+            const y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * y1 + u * u * y2;
+            const alpha = Math.sin(u * Math.PI) * 0.82;
+            ctx.fillStyle = pt.gold ? `rgba(226, 194, 142, ${alpha})` : `rgba(105, 189, 180, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(x, y, pt.size, 0, Math.PI * 2);
+            ctx.fill();
           });
 
-          requestAnimationFrame(loop);
+          // 4. Crisp Clash Spark Embers
+          for (const s of sparks) {
+            if (s.life > 0) {
+              s.x += s.vx;
+              s.y += s.vy;
+              s.vx *= 0.96;
+              s.vy *= 0.96;
+              s.life -= 0.028;
+              if (s.life > 0) {
+                ctx.fillStyle = s.gold
+                  ? `rgba(247, 232, 196, ${s.life})`
+                  : `rgba(232, 135, 109, ${s.life})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, 1.8 * s.life + 0.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+          }
+
+          requestAnimationFrame(draw);
         }
-        requestAnimationFrame(loop);
+        requestAnimationFrame(draw);
       </script>
     </body>
     </html>
     """
-    components.html(html, height=402, scrolling=False)
+    components.html(html, height=385, scrolling=False)
