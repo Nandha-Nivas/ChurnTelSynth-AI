@@ -28,6 +28,7 @@ from src.schema import NUMERIC_RANGES
 from src.synthetic_generator import MAX_ROWS, dataframe_to_csv_bytes, generate_synthetic_data
 from src.ui_components import (
     inject_lumine_theme,
+    render_section_accent,
     render_sim_battle_decision_animation,
     style_editorial_chart,
 )
@@ -185,12 +186,22 @@ def _cached_prepare_analytics(orig_path: str, orig_mtime: float, synth_path: str
     return original, synthetic, all_data, synth_note
 
 
-def _render_section_header(kicker: str, title_text: str, subtitle: str | None = None):
-    """Render clean editorial section heading."""
-    st.markdown(f'<div class="sand-line"></div><div class="mono-kicker">{kicker}</div>', unsafe_allow_html=True)
-    st.title(title_text)
-    if subtitle:
-        st.markdown(f'<p style="max-width:740px; margin-bottom:1.25rem;">{subtitle}</p>', unsafe_allow_html=True)
+def _render_section_header(kicker: str, title_text: str, subtitle: str | None = None, accent: str | None = None):
+    """Render clean editorial section heading paired with a seamlessly blended topic animation."""
+    if accent:
+        left_h, right_h = st.columns([2.25, 1.0], vertical_alignment="center")
+        with left_h:
+            st.markdown(f'<div class="sand-line"></div><div class="mono-kicker">{kicker}</div>', unsafe_allow_html=True)
+            st.title(title_text)
+            if subtitle:
+                st.markdown(f'<p style="max-width:680px; margin-bottom:0.8rem;">{subtitle}</p>', unsafe_allow_html=True)
+        with right_h:
+            render_section_accent(accent)
+    else:
+        st.markdown(f'<div class="sand-line"></div><div class="mono-kicker">{kicker}</div>', unsafe_allow_html=True)
+        st.title(title_text)
+        if subtitle:
+            st.markdown(f'<p style="max-width:740px; margin-bottom:1.25rem;">{subtitle}</p>', unsafe_allow_html=True)
 
 
 def _render_home():
@@ -274,7 +285,8 @@ def _render_generator():
     _render_section_header(
         "On-Demand CTGAN & Hybrid API Engine",
         "Synthetic Telecom Data Generator",
-        "Generate brand-new synthetic telecom usage and churn records (10 to 50,000 rows) across varied plan and tariff scenarios.",
+        "Generate brand-new synthetic telecom usage and churn records across varied plan and tariff scenarios.",
+        accent="generator",
     )
 
     initial_rows = st.session_state.get("synthetic_entered_rows", 0)
@@ -487,6 +499,7 @@ def _render_prediction():
         "Random Forest Risk Inference",
         "Customer Churn Prediction",
         "Test subscriber usage and plan profiles against the saved Random Forest pipeline to assess churn probability and retention actions.",
+        accent="prediction",
     )
     st.info("The saved Random Forest model expects training labels Basic / Standard / Premium and Poor / Fair / Good.")
 
@@ -569,7 +582,8 @@ def _render_dataset_explorer():
     _render_section_header(
         "Subscriber Archive & Filter",
         "Telecom Dataset Explorer",
-        "Browse, filter, and download your live-generated synthetic customer records (up to 50,000+ rows).",
+        "Browse, filter, and download your live-generated synthetic customer records.",
+        accent="explorer",
     )
 
     try:
@@ -700,6 +714,7 @@ def _render_analytics():
         "Behavioral Telemetry & Retention",
         "Interactive Analytics Dashboard",
         "Explore customer behavior across the simulated baseline data and your live CTGAN-generated dataset.",
+        accent="analytics",
     )
 
     try:
@@ -900,7 +915,8 @@ def _render_model_evaluation():
     _render_section_header(
         "Fidelity & Statistical Benchmarking",
         "Synthetic Data Quality Evaluation",
-        "Compare empirical distributions between the baseline simulated dataset and either the saved benchmark or your live-generated 10k+ cohort.",
+        "Compare empirical distributions between the baseline simulated dataset and either the saved benchmark or your live-generated cohort.",
+        accent="evaluation",
     )
 
     live_generated = st.session_state.get("preview_synthetic_data")
@@ -1046,7 +1062,8 @@ def _render_api_hub():
     _render_section_header(
         "Hybrid API Studio & Diagnostics",
         "API Hub & Connection Diagnostics",
-        "Check every model, dataset, FastAPI microservice, and external API connection, configure optional LLM keys, and test 10k–50k+ API generation live.",
+        "Check every model, dataset, FastAPI microservice, and external API connection, configure optional LLM keys, and test live REST generation.",
+        accent="api",
     )
 
     api_cfg = _get_api_settings()
