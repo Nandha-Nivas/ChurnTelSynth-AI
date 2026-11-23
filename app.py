@@ -1224,6 +1224,26 @@ def main():
             st.session_state["active_page"] = selected
 
     page = st.session_state["active_page"]
+    active_idx = nav_keys.index(page) + 1
+    st.markdown(
+        f"""
+        <style>
+          [data-testid="stButtonGroup"] button:nth-of-type({active_idx}),
+          [data-testid="stButtonGroup"] > div > div:nth-child({active_idx}) button {{
+            background: #E2C28E !important;
+            border: 1px solid #E2C28E !important;
+            border-radius: 999px !important;
+            box-shadow: 0 4px 16px rgba(226, 194, 142, 0.30) !important;
+          }}
+          [data-testid="stButtonGroup"] button:nth-of-type({active_idx}) *,
+          [data-testid="stButtonGroup"] > div > div:nth-child({active_idx}) button * {{
+            color: #181613 !important;
+            font-weight: 700 !important;
+          }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     st.markdown('<div class="editorial-hairline"></div>', unsafe_allow_html=True)
 
     if page == "Home":

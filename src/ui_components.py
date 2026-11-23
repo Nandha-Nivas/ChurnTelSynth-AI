@@ -132,46 +132,49 @@ LUMINE_EDITORIAL_CSS = """
   }
   [data-testid="stButtonGroup"] button {
     background: transparent !important;
-    border: none !important;
-    border-bottom: 1.5px solid transparent !important;
-    border-radius: 0 !important;
-    padding: 8px 13px !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    padding: 7px 15px !important;
     color: var(--fg-muted) !important;
     font-family: 'DM Sans', sans-serif !important;
-    font-size: 0.85rem !important;
-    font-weight: 400 !important;
-    letter-spacing: 0.04em !important;
+    font-size: 0.87rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.03em !important;
     box-shadow: none !important;
     cursor: pointer !important;
-    transition: color 0.18s ease, border-color 0.18s ease !important;
+    transition: all 0.18s ease !important;
   }
   [data-testid="stButtonGroup"] button p,
   [data-testid="stButtonGroup"] button span {
     color: var(--fg-muted) !important;
     font-family: 'DM Sans', sans-serif !important;
-    font-size: 0.89rem !important;
+    font-size: 0.87rem !important;
     font-weight: 500 !important;
   }
-  [data-testid="stButtonGroup"] button:hover,
+  [data-testid="stButtonGroup"] button:hover {
+    background: var(--surface-raised) !important;
+    border-color: var(--border) !important;
+  }
   [data-testid="stButtonGroup"] button:hover p,
   [data-testid="stButtonGroup"] button:hover span {
     color: var(--fg) !important;
-    background: transparent !important;
   }
   [data-testid="stButtonGroup"] button[data-testid*="Active"],
   [data-testid="stButtonGroup"] button[data-testid="stBaseButton-segmented_controlActive"],
   [data-testid="stButtonGroup"] button[aria-pressed="true"],
   [data-testid="stButtonGroup"] button[kind*="Active"] {
-    background: transparent !important;
-    border-bottom: 2px solid var(--sand) !important;
-    color: var(--fg) !important;
+    background: var(--sand) !important;
+    border: 1px solid var(--sand) !important;
+    border-radius: 999px !important;
+    color: #181613 !important;
+    box-shadow: 0 4px 16px rgba(226, 194, 142, 0.28) !important;
   }
   [data-testid="stButtonGroup"] button[data-testid*="Active"] p,
   [data-testid="stButtonGroup"] button[data-testid*="Active"] span,
   [data-testid="stButtonGroup"] button[aria-pressed="true"] p,
   [data-testid="stButtonGroup"] button[aria-pressed="true"] span {
-    color: var(--fg) !important;
-    font-weight: 600 !important;
+    color: #181613 !important;
+    font-weight: 700 !important;
   }
 
   .editorial-hairline {
