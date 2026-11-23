@@ -1,0 +1,21 @@
+# Python virtual environments
+.venv*/
+venv/
+env/
+.pytest_cache/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Streamlit local configuration
+.streamlit/secrets.toml
+
+# Local environment and editor files
+.env
+.vscode/
+.idea/
+
+# Large temporary files / caches
+*.tmp
+*.log

@@ -1,0 +1,830 @@
+{
+  "evaluation_date": "2026-11-15",
+  "dataset_sizes": {
+    "original_simulated_data": 5000,
+    "ctgan_synthetic_data": 5000
+  },
+  "dataset_column_counts": {
+    "original_simulated_data": 13,
+    "ctgan_synthetic_data": 13
+  },
+  "raw_categorical_values": {
+    "original": {
+      "gender": [
+        "Female",
+        "Male",
+        "Other"
+      ],
+      "plan_type": [
+        "Basic",
+        "Premium",
+        "Standard"
+      ],
+      "network_quality": [
+        "Fair",
+        "Good",
+        "Poor"
+      ],
+      "churn": [
+        "No",
+        "Yes"
+      ]
+    },
+    "synthetic": {
+      "gender": [
+        "Female",
+        "Male",
+        "Other"
+      ],
+      "plan_type": [
+        "Postpaid",
+        "Prepaid"
+      ],
+      "network_quality": [
+        "Average",
+        "Good",
+        "Poor"
+      ],
+      "churn": [
+        "No",
+        "Yes"
+      ]
+    }
+  },
+  "category_normalization": [
+    "Plan labels: Basic and Standard -> Prepaid; Premium -> Postpaid.",
+    "Network labels: original Fair -> Average; synthetic Average stays Average."
+  ],
+  "numerical_features": [
+    "age",
+    "monthly_recharge",
+    "internet_usage_gb",
+    "call_minutes",
+    "complaints",
+    "customer_tenure",
+    "payment_delay_days",
+    "customer_support_calls"
+  ],
+  "numerical_statistics": {
+    "age": {
+      "original": {
+        "mean": 36.3396,
+        "median": 36.0,
+        "std": 11.412954172543975,
+        "min": 18.0,
+        "max": 80.0
+      },
+      "synthetic": {
+        "mean": 29.7304,
+        "median": 29.0,
+        "std": 9.038520609644157,
+        "min": 18.0,
+        "max": 80.0
+      },
+      "absolute_mean_difference": 6.609199999999998,
+      "relative_mean_difference_percent": 18.187321819722833
+    },
+    "monthly_recharge": {
+      "original": {
+        "mean": 437.7088,
+        "median": 432.0,
+        "std": 168.4877028858924,
+        "min": 149.0,
+        "max": 909.0
+      },
+      "synthetic": {
+        "mean": 579.1282,
+        "median": 564.0,
+        "std": 202.34753141428214,
+        "min": 149.0,
+        "max": 1018.0
+      },
+      "absolute_mean_difference": 141.4194,
+      "relative_mean_difference_percent": 32.30901457772839
+    },
+    "internet_usage_gb": {
+      "original": {
+        "mean": 47.4847,
+        "median": 41.3,
+        "std": 28.62438853554442,
+        "min": 2.4,
+        "max": 150.0
+      },
+      "synthetic": {
+        "mean": 65.49079444115596,
+        "median": 55.104354650062376,
+        "std": 40.47003567517629,
+        "min": 0.0,
+        "max": 150.0
+      },
+      "absolute_mean_difference": 18.00609444115596,
+      "relative_mean_difference_percent": 37.91978140570744
+    },
+    "call_minutes": {
+      "original": {
+        "mean": 248.1414,
+        "median": 211.0,
+        "std": 165.7630347296301,
+        "min": 1.0,
+        "max": 1576.0
+      },
+      "synthetic": {
+        "mean": 305.0516,
+        "median": 258.0,
+        "std": 220.56206306201537,
+        "min": 0.0,
+        "max": 1271.0
+      },
+      "absolute_mean_difference": 56.9102,
+      "relative_mean_difference_percent": 22.934584877815634
+    },
+    "complaints": {
+      "original": {
+        "mean": 0.5608,
+        "median": 0.0,
+        "std": 0.8431165572480599,
+        "min": 0.0,
+        "max": 6.0
+      },
+      "synthetic": {
+        "mean": 0.5042,
+        "median": 0.0,
+        "std": 0.9886242135245896,
+        "min": 0.0,
+        "max": 7.0
+      },
+      "absolute_mean_difference": 0.056599999999999984,
+      "relative_mean_difference_percent": 10.092724679029955
+    },
+    "customer_tenure": {
+      "original": {
+        "mean": 31.5274,
+        "median": 27.0,
+        "std": 20.190601311408816,
+        "min": 1.0,
+        "max": 120.0
+      },
+      "synthetic": {
+        "mean": 26.0216,
+        "median": 21.0,
+        "std": 21.609611947133644,
+        "min": 1.0,
+        "max": 120.0
+      },
+      "absolute_mean_difference": 5.505800000000001,
+      "relative_mean_difference_percent": 17.463539651224018
+    },
+    "payment_delay_days": {
+      "original": {
+        "mean": 1.872,
+        "median": 2.0,
+        "std": 1.6786243045753813,
+        "min": 0.0,
+        "max": 13.0
+      },
+      "synthetic": {
+        "mean": 1.9006,
+        "median": 2.0,
+        "std": 1.5090311709885265,
+        "min": 0.0,
+        "max": 13.0
+      },
+      "absolute_mean_difference": 0.02859999999999996,
+      "relative_mean_difference_percent": 1.5277777777777755
+    },
+    "customer_support_calls": {
+      "original": {
+        "mean": 0.8858,
+        "median": 0.0,
+        "std": 1.3347339296401313,
+        "min": 0.0,
+        "max": 10.0
+      },
+      "synthetic": {
+        "mean": 1.4718,
+        "median": 1.0,
+        "std": 1.4969478716996518,
+        "min": 0.0,
+        "max": 10.0
+      },
+      "absolute_mean_difference": 0.586,
+      "relative_mean_difference_percent": 66.15488823662226
+    }
+  },
+  "ks_statistics": {
+    "age": {
+      "statistic": 0.27759999999999996,
+      "p_value": 5.789140932284185e-170
+    },
+    "monthly_recharge": {
+      "statistic": 0.3118000000000001,
+      "p_value": 4.5009177263031636e-215
+    },
+    "internet_usage_gb": {
+      "statistic": 0.18600000000000005,
+      "p_value": 5.560848885337776e-76
+    },
+    "call_minutes": {
+      "statistic": 0.10980000000000006,
+      "p_value": 1.1788183256231002e-26
+    },
+    "complaints": {
+      "statistic": 0.10840000000000005,
+      "p_value": 5.462256440552975e-26
+    },
+    "customer_tenure": {
+      "statistic": 0.14500000000000002,
+      "p_value": 3.0838425864608784e-46
+    },
+    "payment_delay_days": {
+      "statistic": 0.12280000000000002,
+      "p_value": 2.9927670490818962e-33
+    },
+    "customer_support_calls": {
+      "statistic": 0.2844,
+      "p_value": 1.7202407432724468e-178
+    }
+  },
+  "ks_interpretation": "Smaller KS statistics generally indicate more similar empirical distributions; they do not prove real-world realism.",
+  "categorical_features": [
+    "gender",
+    "plan_type",
+    "network_quality",
+    "churn"
+  ],
+  "categorical_distributions": {
+    "gender": {
+      "original_percent": {
+        "Female": 47.64,
+        "Male": 50.54,
+        "Other": 1.82
+      },
+      "synthetic_percent": {
+        "Female": 61.339999999999996,
+        "Male": 31.78,
+        "Other": 6.88
+      }
+    },
+    "plan_type": {
+      "original_percent": {
+        "Postpaid": 19.68,
+        "Prepaid": 80.32000000000001
+      },
+      "synthetic_percent": {
+        "Postpaid": 18.84,
+        "Prepaid": 81.16
+      }
+    },
+    "network_quality": {
+      "original_percent": {
+        "Average": 39.660000000000004,
+        "Good": 40.699999999999996,
+        "Poor": 19.64
+      },
+      "synthetic_percent": {
+        "Average": 27.38,
+        "Good": 45.4,
+        "Poor": 27.22
+      }
+    },
+    "churn": {
+      "original_percent": {
+        "No": 71.0,
+        "Yes": 28.999999999999996
+      },
+      "synthetic_percent": {
+        "No": 68.12,
+        "Yes": 31.879999999999995
+      }
+    }
+  },
+  "categorical_tvd": {
+    "gender": 0.18759999999999996,
+    "plan_type": 0.008399999999999946,
+    "network_quality": 0.12280000000000002,
+    "churn": 0.02879999999999997
+  },
+  "tvd_interpretation": "TVD is between 0 and 1. Zero means identical category proportions; larger values mean greater differences.",
+  "correlation_comparison": {
+    "method": "Pearson",
+    "original_matrix": {
+      "age": {
+        "age": 1.0,
+        "monthly_recharge": 0.020351997032831193,
+        "internet_usage_gb": 0.010437448356696822,
+        "call_minutes": -0.007125588510481219,
+        "complaints": 0.006314864604784381,
+        "customer_tenure": -0.02095464313204408,
+        "payment_delay_days": 0.01896546025077928,
+        "customer_support_calls": 0.02223096782237002
+      },
+      "monthly_recharge": {
+        "age": 0.020351997032831193,
+        "monthly_recharge": 1.0,
+        "internet_usage_gb": 0.47081509523681325,
+        "call_minutes": 0.012961077974584515,
+        "complaints": 0.12762634223035357,
+        "customer_tenure": -0.00972202195628688,
+        "payment_delay_days": 0.06182079197682575,
+        "customer_support_calls": 0.13071063025042312
+      },
+      "internet_usage_gb": {
+        "age": 0.010437448356696822,
+        "monthly_recharge": 0.47081509523681325,
+        "internet_usage_gb": 1.0,
+        "call_minutes": 0.004609154323360749,
+        "complaints": 0.30157319793364357,
+        "customer_tenure": 0.01408344494544285,
+        "payment_delay_days": 0.17393514397955004,
+        "customer_support_calls": 0.2951417294828287
+      },
+      "call_minutes": {
+        "age": -0.007125588510481219,
+        "monthly_recharge": 0.012961077974584515,
+        "internet_usage_gb": 0.004609154323360749,
+        "call_minutes": 1.0,
+        "complaints": -0.0011171370379339058,
+        "customer_tenure": 0.0051520225615436736,
+        "payment_delay_days": -0.012932868346787718,
+        "customer_support_calls": 0.004344144981134001
+      },
+      "complaints": {
+        "age": 0.006314864604784381,
+        "monthly_recharge": 0.12762634223035357,
+        "internet_usage_gb": 0.30157319793364357,
+        "call_minutes": -0.0011171370379339058,
+        "complaints": 1.0,
+        "customer_tenure": 0.029027317630714738,
+        "payment_delay_days": 0.5684709838665328,
+        "customer_support_calls": 0.6792602849668617
+      },
+      "customer_tenure": {
+        "age": -0.02095464313204408,
+        "monthly_recharge": -0.00972202195628688,
+        "internet_usage_gb": 0.01408344494544285,
+        "call_minutes": 0.0051520225615436736,
+        "complaints": 0.029027317630714738,
+        "customer_tenure": 1.0,
+        "payment_delay_days": -0.015377976043142644,
+        "customer_support_calls": 0.023294101922843032
+      },
+      "payment_delay_days": {
+        "age": 0.01896546025077928,
+        "monthly_recharge": 0.06182079197682575,
+        "internet_usage_gb": 0.17393514397955004,
+        "call_minutes": -0.012932868346787718,
+        "complaints": 0.5684709838665328,
+        "customer_tenure": -0.015377976043142644,
+        "payment_delay_days": 1.0,
+        "customer_support_calls": 0.39373006535042687
+      },
+      "customer_support_calls": {
+        "age": 0.02223096782237002,
+        "monthly_recharge": 0.13071063025042312,
+        "internet_usage_gb": 0.2951417294828287,
+        "call_minutes": 0.004344144981134001,
+        "complaints": 0.6792602849668617,
+        "customer_tenure": 0.023294101922843032,
+        "payment_delay_days": 0.39373006535042687,
+        "customer_support_calls": 1.0
+      }
+    },
+    "synthetic_matrix": {
+      "age": {
+        "age": 1.0,
+        "monthly_recharge": -0.043722813682839014,
+        "internet_usage_gb": 0.06538150063204286,
+        "call_minutes": -0.01887372982957146,
+        "complaints": 0.0021415386063307696,
+        "customer_tenure": -0.0018607993755829066,
+        "payment_delay_days": 0.011909184833837448,
+        "customer_support_calls": 0.01175364400428467
+      },
+      "monthly_recharge": {
+        "age": -0.043722813682839014,
+        "monthly_recharge": 1.0,
+        "internet_usage_gb": 0.07052056474063342,
+        "call_minutes": 0.10521058963559035,
+        "complaints": 0.0030847205028838648,
+        "customer_tenure": -0.030122571679113568,
+        "payment_delay_days": 0.02660553987894779,
+        "customer_support_calls": -0.006146036022353515
+      },
+      "internet_usage_gb": {
+        "age": 0.06538150063204286,
+        "monthly_recharge": 0.07052056474063342,
+        "internet_usage_gb": 1.0,
+        "call_minutes": -0.026666858627681124,
+        "complaints": 0.03732192215989473,
+        "customer_tenure": 0.06631421910771004,
+        "payment_delay_days": 0.031058909498428294,
+        "customer_support_calls": 0.012299981640901658
+      },
+      "call_minutes": {
+        "age": -0.01887372982957146,
+        "monthly_recharge": 0.10521058963559035,
+        "internet_usage_gb": -0.026666858627681124,
+        "call_minutes": 1.0,
+        "complaints": 0.0011017107333126759,
+        "customer_tenure": -0.04145304813062606,
+        "payment_delay_days": 0.0015101462381626966,
+        "customer_support_calls": -0.020728459611977727
+      },
+      "complaints": {
+        "age": 0.0021415386063307696,
+        "monthly_recharge": 0.0030847205028838648,
+        "internet_usage_gb": 0.03732192215989473,
+        "call_minutes": 0.0011017107333126759,
+        "complaints": 1.0,
+        "customer_tenure": 0.053938930518802615,
+        "payment_delay_days": 0.028505254960840443,
+        "customer_support_calls": 0.01603005707881303
+      },
+      "customer_tenure": {
+        "age": -0.0018607993755829066,
+        "monthly_recharge": -0.030122571679113568,
+        "internet_usage_gb": 0.06631421910771004,
+        "call_minutes": -0.04145304813062606,
+        "complaints": 0.053938930518802615,
+        "customer_tenure": 1.0,
+        "payment_delay_days": 0.056465474710039265,
+        "customer_support_calls": 0.032094779148822306
+      },
+      "payment_delay_days": {
+        "age": 0.011909184833837448,
+        "monthly_recharge": 0.02660553987894779,
+        "internet_usage_gb": 0.031058909498428294,
+        "call_minutes": 0.0015101462381626966,
+        "complaints": 0.028505254960840443,
+        "customer_tenure": 0.056465474710039265,
+        "payment_delay_days": 1.0,
+        "customer_support_calls": 0.007924288461753849
+      },
+      "customer_support_calls": {
+        "age": 0.01175364400428467,
+        "monthly_recharge": -0.006146036022353515,
+        "internet_usage_gb": 0.012299981640901658,
+        "call_minutes": -0.020728459611977727,
+        "complaints": 0.01603005707881303,
+        "customer_tenure": 0.032094779148822306,
+        "payment_delay_days": 0.007924288461753849,
+        "customer_support_calls": 1.0
+      }
+    },
+    "average_absolute_difference_excluding_diagonal": 0.12633924866712262,
+    "off_diagonal_pairs_compared": 28,
+    "interpretation": "Correlation comparison measures linear relationships only."
+  },
+  "churn_distribution": {
+    "original": {
+      "yes_count": 1450,
+      "no_count": 3550,
+      "churn_percentage": 28.999999999999996
+    },
+    "synthetic": {
+      "yes_count": 1594,
+      "no_count": 3406,
+      "churn_percentage": 31.879999999999995
+    },
+    "absolute_percentage_point_difference": 2.879999999999999
+  },
+  "churn_rates_by_group": {
+    "plan_type": [
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": "Postpaid",
+        "Customers": 984,
+        "Churn Yes": 382,
+        "Churn Percentage": 38.82113821138211
+      },
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": "Prepaid",
+        "Customers": 4016,
+        "Churn Yes": 1068,
+        "Churn Percentage": 26.593625498007967
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": "Postpaid",
+        "Customers": 942,
+        "Churn Yes": 337,
+        "Churn Percentage": 35.774946921443735
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": "Prepaid",
+        "Customers": 4058,
+        "Churn Yes": 1257,
+        "Churn Percentage": 30.97585017249877
+      }
+    ],
+    "network_quality": [
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": "Average",
+        "Customers": 1983,
+        "Churn Yes": 569,
+        "Churn Percentage": 28.693898134140188
+      },
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": "Good",
+        "Customers": 2035,
+        "Churn Yes": 210,
+        "Churn Percentage": 10.319410319410318
+      },
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": "Poor",
+        "Customers": 982,
+        "Churn Yes": 671,
+        "Churn Percentage": 68.32993890020367
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": "Average",
+        "Customers": 1369,
+        "Churn Yes": 415,
+        "Churn Percentage": 30.314097881665447
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": "Good",
+        "Customers": 2270,
+        "Churn Yes": 408,
+        "Churn Percentage": 17.973568281938327
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": "Poor",
+        "Customers": 1361,
+        "Churn Yes": 771,
+        "Churn Percentage": 56.64952240999265
+      }
+    ],
+    "complaints": [
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": 0,
+        "Customers": 3048,
+        "Churn Yes": 128,
+        "Churn Percentage": 4.199475065616798
+      },
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": 1,
+        "Customers": 1340,
+        "Churn Yes": 728,
+        "Churn Percentage": 54.328358208955216
+      },
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": 2,
+        "Customers": 430,
+        "Churn Yes": 412,
+        "Churn Percentage": 95.81395348837209
+      },
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": 3,
+        "Customers": 134,
+        "Churn Yes": 134,
+        "Churn Percentage": 100.0
+      },
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": 4,
+        "Customers": 39,
+        "Churn Yes": 39,
+        "Churn Percentage": 100.0
+      },
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": 5,
+        "Customers": 8,
+        "Churn Yes": 8,
+        "Churn Percentage": 100.0
+      },
+      {
+        "Dataset": "Original Simulated Data",
+        "Group": 6,
+        "Customers": 1,
+        "Churn Yes": 1,
+        "Churn Percentage": 100.0
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": 0,
+        "Customers": 3590,
+        "Churn Yes": 980,
+        "Churn Percentage": 27.298050139275766
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": 1,
+        "Customers": 725,
+        "Churn Yes": 333,
+        "Churn Percentage": 45.93103448275862
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": 2,
+        "Customers": 442,
+        "Churn Yes": 188,
+        "Churn Percentage": 42.53393665158371
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": 3,
+        "Customers": 137,
+        "Churn Yes": 50,
+        "Churn Percentage": 36.496350364963504
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": 4,
+        "Customers": 48,
+        "Churn Yes": 21,
+        "Churn Percentage": 43.75
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": 5,
+        "Customers": 41,
+        "Churn Yes": 17,
+        "Churn Percentage": 41.46341463414634
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": 6,
+        "Customers": 15,
+        "Churn Yes": 5,
+        "Churn Percentage": 33.33333333333333
+      },
+      {
+        "Dataset": "CTGAN Synthetic Data",
+        "Group": 7,
+        "Customers": 2,
+        "Churn Yes": 0,
+        "Churn Percentage": 0.0
+      }
+    ]
+  },
+  "prediction_metric_comparison": {
+    "accuracy": {
+      "original_test": 0.872,
+      "synthetic_exploratory": 0.6596,
+      "synthetic_minus_original": -0.21240000000000003
+    },
+    "precision": {
+      "original_test": 0.7579617834394905,
+      "synthetic_exploratory": 0.461038961038961,
+      "synthetic_minus_original": -0.2969228224005295
+    },
+    "recall": {
+      "original_test": 0.8206896551724138,
+      "synthetic_exploratory": 0.40087829360100374,
+      "synthetic_minus_original": -0.41981136157141
+    },
+    "f1_score": {
+      "original_test": 0.7880794701986755,
+      "synthetic_exploratory": 0.42885906040268457,
+      "synthetic_minus_original": -0.35922040979599096
+    },
+    "roc_auc": 0.9432394366197183,
+    "independent_synthetic_evaluation": false,
+    "synthetic_evaluation_note": "Exploratory only; CTGAN was trained on the full original dataset."
+  },
+  "possible_performance_difference_explanations": [
+    "The original and synthetic feature distributions differ.",
+    "Feature relationships learned by CTGAN may differ from those in the simulated source data.",
+    "Step 5 category mappings combine Basic and Standard plans into Prepaid and Fair network into Average.",
+    "Numerical clipping during synthetic generation can change distributions; current pre-clipping values are unavailable.",
+    "CTGAN training limitations and finite data may affect generated patterns."
+  ],
+  "validation_results": {
+    "original": {
+      "records": 5000,
+      "columns": 13,
+      "missing_values": 0,
+      "duplicate_customer_ids": 0,
+      "blank_customer_ids": 0,
+      "required_columns_present": true,
+      "column_names_consistent": true,
+      "column_order_matches": false,
+      "data_types": {
+        "customer_id": "object",
+        "age": "int64",
+        "gender": "object",
+        "plan_type": "object",
+        "network_quality": "object",
+        "monthly_recharge": "int64",
+        "internet_usage_gb": "float64",
+        "call_minutes": "int64",
+        "complaints": "int64",
+        "customer_tenure": "int64",
+        "payment_delay_days": "int64",
+        "customer_support_calls": "int64",
+        "churn": "object"
+      },
+      "numeric_columns_convertible": true,
+      "categorical_columns_are_text": true,
+      "numerical_conversion_failures": {
+        "age": 0,
+        "monthly_recharge": 0,
+        "internet_usage_gb": 0,
+        "call_minutes": 0,
+        "complaints": 0,
+        "customer_tenure": 0,
+        "payment_delay_days": 0,
+        "customer_support_calls": 0
+      },
+      "out_of_range_values_by_column": {
+        "age": 0,
+        "monthly_recharge": 0,
+        "internet_usage_gb": 0,
+        "call_minutes": 0,
+        "complaints": 0,
+        "customer_tenure": 0,
+        "payment_delay_days": 0,
+        "customer_support_calls": 0
+      },
+      "invalid_categories_by_column": {
+        "gender": [],
+        "plan_type": [],
+        "network_quality": [],
+        "churn": []
+      },
+      "valid_churn_labels": true
+    },
+    "synthetic": {
+      "records": 5000,
+      "columns": 13,
+      "missing_values": 0,
+      "duplicate_customer_ids": 0,
+      "blank_customer_ids": 0,
+      "required_columns_present": true,
+      "column_names_consistent": true,
+      "column_order_matches": false,
+      "data_types": {
+        "customer_id": "object",
+        "age": "int64",
+        "gender": "object",
+        "plan_type": "object",
+        "monthly_recharge": "int64",
+        "internet_usage_gb": "float64",
+        "call_minutes": "int64",
+        "complaints": "int64",
+        "network_quality": "object",
+        "customer_tenure": "int64",
+        "payment_delay_days": "int64",
+        "customer_support_calls": "int64",
+        "churn": "object"
+      },
+      "numeric_columns_convertible": true,
+      "categorical_columns_are_text": true,
+      "numerical_conversion_failures": {
+        "age": 0,
+        "monthly_recharge": 0,
+        "internet_usage_gb": 0,
+        "call_minutes": 0,
+        "complaints": 0,
+        "customer_tenure": 0,
+        "payment_delay_days": 0,
+        "customer_support_calls": 0
+      },
+      "out_of_range_values_by_column": {
+        "age": 0,
+        "monthly_recharge": 0,
+        "internet_usage_gb": 0,
+        "call_minutes": 0,
+        "complaints": 0,
+        "customer_tenure": 0,
+        "payment_delay_days": 0,
+        "customer_support_calls": 0
+      },
+      "invalid_categories_by_column": {
+        "gender": [],
+        "plan_type": [],
+        "network_quality": [],
+        "churn": []
+      },
+      "valid_churn_labels": true
+    },
+    "unrecognized_normalized_categories": {},
+    "historical_clipping_corrections": {
+      "available": false,
+      "message": "The pre-clipping CTGAN outputs or correction logs are not available. Historical correction counts were not assumed to describe the current CSV."
+    }
+  },
+  "limitations": [
+    "The original dataset was simulated using Python rules and is not real telecom data.",
+    "KS statistics, TVD, and correlation differences describe this dataset pair only; they do not prove real-world realism.",
+    "The CTGAN model was trained on the full original dataset, including records later used in the Random Forest test split.",
+    "Synthetic prediction results are exploratory and are not an independent generalization test.",
+    "Synthetic numerical values were clipped during generation; the pre-clipping values and exact current-run correction logs are unavailable, so historical correction counts are not reported as current counts.",
+    "Pearson correlation captures linear relationships only.",
+    "Category mapping may hide differences between Basic and Standard because those plan labels were combined into Prepaid."
+  ]
+}

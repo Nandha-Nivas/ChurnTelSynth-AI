@@ -1,0 +1,12 @@
+streamlit
+pandas
+numpy
+ctgan
+torch
+scikit-learn
+plotly
+matplotlib
+joblib
+scipy
+Pillow
+pytest

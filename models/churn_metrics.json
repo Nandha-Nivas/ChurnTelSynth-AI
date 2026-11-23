@@ -1,0 +1,45 @@
+{
+  "model_name": "RandomForestClassifier",
+  "training_records": 4000,
+  "testing_records": 1000,
+  "original_test": {
+    "accuracy": 0.872,
+    "precision": 0.7579617834394905,
+    "recall": 0.8206896551724138,
+    "f1_score": 0.7880794701986755,
+    "confusion_matrix": [
+      [
+        634,
+        76
+      ],
+      [
+        52,
+        238
+      ]
+    ],
+    "roc_auc": 0.9432394366197183
+  },
+  "synthetic_evaluation": {
+    "accuracy": 0.6596,
+    "precision": 0.461038961038961,
+    "recall": 0.40087829360100374,
+    "f1_score": 0.42885906040268457,
+    "confusion_matrix": [
+      [
+        2659,
+        747
+      ],
+      [
+        955,
+        639
+      ]
+    ],
+    "label": "Exploratory only; CTGAN was trained on the full original dataset.",
+    "category_alignment": {
+      "Prepaid": "Standard (Basic and Standard were combined in Step 5)",
+      "Postpaid": "Premium",
+      "Average": "Fair"
+    }
+  },
+  "synthetic_evaluation_is_independent": false
+}
