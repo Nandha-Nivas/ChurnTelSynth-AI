@@ -811,7 +811,7 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           color: #FFFFFF;
           overflow: hidden;
         }
-        /* Seamlessly blended cinema stage — feathered edge mask prevents any iframe clipping line */
+        /* Seamlessly blended cinema stage — zero borders or edge seams */
         .stage {
           position: relative;
           width: 100%;
@@ -826,20 +826,14 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           justify-content: flex-end;
           align-items: center;
           padding-bottom: 14px;
-          -webkit-mask-image:
-            linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%),
-            linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
-          -webkit-mask-composite: source-in;
-          mask-image:
-            linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%),
-            linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
-          mask-composite: intersect;
         }
         #camera {
           position: absolute;
           inset: 0;
           transform-style: preserve-3d;
           will-change: transform;
+          -webkit-mask-image: radial-gradient(ellipse 90% 82% at 50% 48%, #000 55%, rgba(0,0,0,0.6) 76%, transparent 100%);
+          mask-image: radial-gradient(ellipse 90% 82% at 50% 48%, #000 55%, rgba(0,0,0,0.6) 76%, transparent 100%);
         }
         #battleCanvas {
           position: absolute;
