@@ -886,29 +886,55 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           will-change: transform, opacity, filter;
         }
 
-        /* Sleek Floating Carrier Attribute Callout Pill (follows each SIM cleanly above signal row) */
+        /* Sleek Floating Carrier Attribute Callout Pill (smooth staggered dialogue war) */
         .attr-pill {
           font-family: 'DM Sans', sans-serif;
-          font-size: 11.5px;
+          font-size: 11.8px;
           font-weight: 600;
-          letter-spacing: 0.02em;
-          padding: 5px 12px;
+          letter-spacing: 0.015em;
+          padding: 6px 14px;
           border-radius: 999px;
-          margin-bottom: 9px;
+          margin-bottom: 10px;
           white-space: nowrap;
           backdrop-filter: blur(8px);
           box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-          transition: opacity 0.25s ease, transform 0.25s ease;
+          transform: translateY(0) scale(1);
+          opacity: 1;
+          transition:
+            opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+            transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.3s ease,
+            box-shadow 0.3s ease;
+        }
+        .attr-pill.swap-out {
+          opacity: 0 !important;
+          transform: translateY(7px) scale(0.94) !important;
+        }
+        .attr-pill.muted {
+          opacity: 0.58;
+          transform: translateY(2px) scale(0.97);
+        }
+        .attr-pill.speaking {
+          opacity: 1;
+          transform: translateY(-4px) scale(1.04);
         }
         .attr-a {
-          background: rgba(54, 24, 20, 0.84);
-          border: 1px solid rgba(232, 135, 109, 0.62);
+          background: rgba(54, 24, 20, 0.86);
+          border: 1px solid rgba(232, 135, 109, 0.55);
           color: #FFDCD2;
         }
+        .attr-a.speaking {
+          border-color: rgba(232, 135, 109, 0.95);
+          box-shadow: 0 8px 24px rgba(232, 135, 109, 0.25);
+        }
         .attr-b {
-          background: rgba(46, 38, 25, 0.86);
-          border: 1px solid rgba(241, 213, 162, 0.72);
-          color: #FFF2D6;
+          background: rgba(46, 38, 25, 0.88);
+          border: 1px solid rgba(241, 213, 162, 0.62);
+          color: #FFF4DC;
+        }
+        .attr-b.speaking {
+          border-color: rgba(255, 236, 194, 0.98);
+          box-shadow: 0 8px 26px rgba(241, 213, 162, 0.30);
         }
 
         .sig-row {
@@ -1204,49 +1230,61 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           ctx.stroke();
         }
 
-        const CYCLE = 9600;
+        const CYCLE = 11600;
         let lastBeat = -1;
-        let currentStageIdx = -1;
+        let lastLineKey = '';
         let t0 = null;
+        let prevNow = null;
 
-        const DIALOGUE_STAGES = [
-          {
-            pill: 'ROUND 01 · COVERAGE & LOYALTY',
-            a: '“I have loyal customers!”',
-            b: '“I have stronger 5G signal!”',
-            cap: 'Carrier A defends legacy loyalty as Carrier B challenges with full-bar 5G+.'
-          },
-          {
-            pill: 'ROUND 02 · TARIFF & SPEED CLASH',
-            a: '“Years of brand trust!”',
-            b: '“₹449 Unlimited · Zero drop!”',
-            cap: 'Price-to-speed pressure intensifies — high-usage plans force subscribers to compare.'
-          },
-          {
-            pill: 'FINAL CLASH · RETENTION BREAKPOINT',
-            a: '“Don’t switch your SIM!”',
-            b: '“Zero complaints · Max speed!”',
-            cap: 'Network quality & billing friction tip the balance in a full-power signal showdown.'
-          },
-          {
-            pill: 'SUBSCRIBER MIGRATION · CHURN EVENT',
-            a: '“Signal dropped... churned.”',
-            b: '“New loyal subscriber won!”',
-            cap: 'Better signal & value win the subscriber — model every churn scenario before rollout.'
+        // Smooth animated text swap helper (cross-fade + gentle lift)
+        function smoothSwap(el, text, clsToSet) {
+          if (el.dataset.txt === text) {
+            if (clsToSet) el.className = clsToSet;
+            return;
           }
+          el.dataset.txt = text;
+          el.classList.add('swap-out');
+          setTimeout(() => {
+            el.textContent = text;
+            if (clsToSet) el.className = clsToSet;
+            else el.classList.remove('swap-out');
+          }, 180);
+        }
+
+        // Staggered back-and-forth Dialogue War timeline (8 crisp conversational turns across 11.6s)
+        const DIALOGUE_BEATS = [
+          { at: 0.00, speaker: 'a', pill: 'ROUND 01 · LOYALTY VS SIGNAL', a: '“I have loyal customers!”', b: '“Full-bar 5G+ incoming…”', cap: 'Carrier A defends legacy loyalty as Carrier B enters with next-gen 5G+.' },
+          { at: 0.11, speaker: 'b', pill: 'ROUND 01 · LOYALTY VS SIGNAL', a: '“I have loyal customers!”', b: '“Loyalty fades when calls drop!”', cap: 'Carrier B strikes first — poor signal quickly erodes even longtime loyalty.' },
+          { at: 0.24, speaker: 'a', pill: 'ROUND 02 · TARIFF & SPEED WAR', a: '“We’ve been trusted for years!”', b: '“Loyalty fades when calls drop!”', cap: 'Carrier A counters with brand history as tariff pressure builds.' },
+          { at: 0.35, speaker: 'b', pill: 'ROUND 02 · TARIFF & SPEED WAR', a: '“We’ve been trusted for years!”', b: '“₹449 Unlimited 5G · Full speed!”', cap: 'Smarter pricing and faster throughput collide head-on in the center.' },
+          { at: 0.48, speaker: 'a', pill: 'FINAL CLASH · CHURN BREAKPOINT', a: '“Wait — keep your old SIM!”', b: '“₹449 Unlimited 5G · Full speed!”', cap: 'Legacy 4G fights to hold on as usage demand climbs.' },
+          { at: 0.58, speaker: 'b', pill: 'FINAL CLASH · CHURN BREAKPOINT', a: '“Wait — keep your old SIM!”', b: '“Zero buffering · Zero complaints!”', cap: 'Superior network quality tips the balance in a full-power signal surge.' },
+          { at: 0.71, speaker: 'a', pill: 'SUBSCRIBER MIGRATION · CHURN EVENT', a: '“Signal lost… customer churned.”', b: '“Zero buffering · Zero complaints!”', cap: 'Dropped bars and high tariffs push subscribers out of Legacy 4G.' },
+          { at: 0.79, speaker: 'b', pill: 'SUBSCRIBER MIGRATION · CHURN EVENT', a: '“Signal lost… customer churned.”', b: '“Switched! New loyal subscriber.”', cap: 'Better signal & value win the subscriber — model every churn scenario before rollout.' }
         ];
 
         function ease(x) {
-          return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+          const c = Math.max(0, Math.min(1, x));
+          return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
         }
         function bezierPt(u, x0, y0, x1, y1, x2, y2) {
           const m = 1 - u;
           return [m * m * x0 + 2 * m * u * x1 + u * u * x2, m * m * y0 + 2 * m * u * y1 + u * u * y2];
         }
 
+        // Continuous damped state (eliminates ANY frame jumps between phases!)
+        const S = {
+          init: false,
+          ax: 0, ay: 0, aRotZ: -5, aRotY: 18, aScale: 1, aOp: 1, aBlur: 0,
+          bx: 0, by: 0, bRotZ: 5, bRotY: -18, bScale: 1,
+          flare: 0, beam: 0, arcPower: 0, shake: 0
+        };
+
         function draw(now) {
           requestAnimationFrame(draw);
-          if (t0 === null) t0 = now;
+          if (t0 === null) { t0 = now; prevNow = now; }
+          const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) / 1000));
+          prevNow = now;
           const elapsed = Math.max(0, now - t0);
           const p = (elapsed % CYCLE) / CYCLE;
           bg.clearRect(0, 0, w, h);
@@ -1255,139 +1293,167 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           const cx = w * 0.5;
           const cy = h * 0.55;
           const spread = Math.min(225, w * 0.225);
+          const idleFloat = Math.sin(elapsed * 0.0026) * 5;
 
-          // Intense 4-Stage Choreography:
-          // 0.00-0.22: Round 1 aggressive rush + slam #1 + recoil
-          // 0.22-0.44: Round 2 faster counter-slam #2 + sparks + heavy tilt
-          // 0.44-0.66: Final Clash — intense energy struggle + decisive 5G+ shockwave strike!
-          // 0.66-0.90: Knockout rack-focus — Carrier A knocked back blurred, Carrier B surges forward
-          // 0.90-1.00: Smooth reset
-          let ax, ay, aRotZ, aRotY, aScale = 1, aOp = 1, aBlur = 0;
-          let bx, by, bRotZ, bRotY, bScale = 1;
-          let flare = 0, beam = 0, shake = 0, arcPower = 0;
-          let stageIdx = 0;
+          // Target pose driven by continuous smooth curves (interpolated smoothly into S)
+          let tAx = cx - spread, tAy = cy + idleFloat, tARotZ = -5, tARotY = 18, tAScale = 1, tAOp = 1, tABlur = 0;
+          let tBx = cx + spread, tBy = cy - idleFloat, tBRotZ = 5, tBRotY = -18, tBScale = 1;
+          let tFlare = 0, tBeam = 0, tArc = 0.14, tShake = 0;
 
-          if (p < 0.22) {
-            stageIdx = 0;
-            const k = Math.max(0, Math.min(1, p / 0.22));
-            const hit = Math.max(0, Math.min(1, k < 0.45 ? ease(k / 0.45) : 1 - ease((k - 0.45) / 0.55)));
-            const lunge = Math.pow(hit, 1.35);
-            ax = cx - spread + lunge * 102;
-            bx = cx + spread - lunge * 102;
-            ay = cy - lunge * 10;
-            by = cy - lunge * 10;
-            aRotZ = -6 + lunge * 14;
-            bRotZ = 6 - lunge * 14;
-            aRotY = 20 - lunge * 16;
-            bRotY = -20 + lunge * 16;
-            flare = Math.pow(lunge, 2.2) * 1.15;
-            arcPower = lunge * 0.65;
-            shake = lunge > 0.72 ? (lunge - 0.72) * 18 : 0;
-            if (lastBeat !== 1 && k > 0.42) { triggerImpact(cx, cy, 28, 1.05); lastBeat = 1; }
-          } else if (p < 0.44) {
-            stageIdx = 1;
-            const k = Math.max(0, Math.min(1, (p - 0.22) / 0.22));
-            const hit = Math.max(0, Math.min(1, k < 0.42 ? ease(k / 0.42) : 1 - ease((k - 0.42) / 0.58)));
-            const lunge = Math.pow(hit, 1.2);
-            ax = cx - spread + 14 + lunge * 106;
-            bx = cx + spread - 14 - lunge * 112;
-            ay = cy + Math.sin(k * Math.PI * 2) * 7 - lunge * 12;
-            by = cy - Math.sin(k * Math.PI * 2) * 7 - lunge * 12;
-            aRotZ = -8 + lunge * 16;
-            bRotZ = 8 - lunge * 18;
-            aRotY = 22 - lunge * 18;
-            bRotY = -22 + lunge * 18;
-            bScale = 1 + lunge * 0.04;
-            flare = Math.pow(lunge, 1.8) * 1.35;
-            arcPower = 0.35 + lunge * 0.85;
-            beam = lunge * 0.55;
-            shake = lunge > 0.68 ? (lunge - 0.68) * 22 : 0;
-            if (lastBeat !== 2 && k > 0.38) { triggerImpact(cx - 8, cy, 38, 1.2); lastBeat = 2; }
-          } else if (p < 0.66) {
-            stageIdx = 2;
-            const k = Math.max(0, Math.min(1, (p - 0.44) / 0.22));
+          if (p < 0.24) {
+            // Round 1: Poised stance -> sharp inward slam -> fluid recoil
+            const k = p / 0.24;
+            const hit = Math.sin(Math.max(0, Math.min(1, (k - 0.18) / 0.64)) * Math.PI);
+            const lunge = Math.pow(Math.max(0, hit), 1.4);
+            tAx = cx - spread + lunge * 102;
+            tBx = cx + spread - lunge * 102;
+            tAy = cy + idleFloat * (1 - lunge) - lunge * 9;
+            tBy = cy - idleFloat * (1 - lunge) - lunge * 9;
+            tARotZ = -5 + lunge * 13;
+            tBRotZ = 5 - lunge * 13;
+            tARotY = 18 - lunge * 15;
+            tBRotY = -18 + lunge * 15;
+            tFlare = Math.pow(lunge, 2.0) * 1.15;
+            tArc = 0.18 + lunge * 0.7;
+            tShake = lunge > 0.72 ? (lunge - 0.72) * 15 : 0;
+            if (lastBeat !== 1 && k > 0.48) { triggerImpact(cx, cy, 26, 1.05); lastBeat = 1; }
+          } else if (p < 0.48) {
+            // Round 2: Faster tariff counter-clash with deeper tilt & spark burst
+            const k = (p - 0.24) / 0.24;
+            const hit = Math.sin(Math.max(0, Math.min(1, (k - 0.14) / 0.70)) * Math.PI);
+            const lunge = Math.pow(Math.max(0, hit), 1.25);
+            tAx = cx - spread + 10 + lunge * 106;
+            tBx = cx + spread - 10 - lunge * 114;
+            tAy = cy - lunge * 11 + Math.sin(k * Math.PI * 2) * 5;
+            tBy = cy - lunge * 11 - Math.sin(k * Math.PI * 2) * 5;
+            tARotZ = -7 + lunge * 16;
+            tBRotZ = 7 - lunge * 17;
+            tARotY = 20 - lunge * 17;
+            tBRotY = -20 + lunge * 17;
+            tBScale = 1 + lunge * 0.04;
+            tFlare = Math.pow(lunge, 1.8) * 1.35;
+            tArc = 0.30 + lunge * 0.85;
+            tBeam = lunge * 0.58;
+            tShake = lunge > 0.68 ? (lunge - 0.68) * 18 : 0;
+            if (lastBeat !== 2 && k > 0.46) { triggerImpact(cx - 8, cy, 36, 1.2); lastBeat = 2; }
+          } else if (p < 0.70) {
+            // Final Clash: Sustained plasma signal struggle -> 5G+ breakthrough
+            const k = (p - 0.48) / 0.22;
             const surge = Math.max(0, Math.sin(k * Math.PI));
-            const jitterA = Math.sin(elapsed * 0.055) * 4 * surge;
-            const jitterB = Math.cos(elapsed * 0.055) * 3 * surge;
-            ax = cx - spread + 42 + surge * 58 + jitterA;
-            bx = cx + spread - 46 - surge * 76 + jitterB;
-            ay = cy + surge * 8 + jitterA * 0.5;
-            by = cy - surge * 14 + jitterB * 0.4;
-            aRotZ = -4 + surge * 12;
-            bRotZ = 6 - surge * 15;
-            aRotY = 16 + surge * 10;
-            bRotY = -16 + surge * 14;
-            bScale = 1.02 + surge * 0.07;
-            beam = Math.pow(surge, 0.55);
-            arcPower = 0.6 + surge * 1.1;
-            flare = surge * 1.55;
-            shake = surge * 6.5;
-            if (lastBeat !== 3 && k > 0.48) { triggerImpact(cx - 26, cy, 56, 1.55); lastBeat = 3; }
-          } else if (p < 0.90) {
-            stageIdx = 3;
-            const k = Math.min(1, ease((p - 0.66) / 0.14));
-            const floatB = Math.sin(elapsed * 0.003) * 4;
-            ax = cx - spread - k * 28;
-            bx = cx + spread - 46 - k * 58;
-            ay = cy + k * 18;
-            by = cy - k * 10 + floatB;
-            aRotZ = -8 - k * 10;
-            bRotZ = 2 * (1 - k);
-            aRotY = 22 + k * 14;
-            bRotY = -10 + k * 6;
-            aScale = 1 - k * 0.12;
-            bScale = 1.03 + k * 0.07;
-            aOp = 1 - k * 0.42;
-            aBlur = k * 1.2;
-            beam = Math.max(0, 1 - k * 1.35) * 0.75;
-            arcPower = Math.max(0, 1 - k * 1.5) * 0.5;
+            const hum = Math.sin(elapsed * 0.032) * 3.2 * surge;
+            tAx = cx - spread + 28 + surge * 62 + hum;
+            tBx = cx + spread - 32 - surge * 82 - hum * 0.7;
+            tAy = cy + surge * 7;
+            tBy = cy - surge * 12;
+            tARotZ = -4 + surge * 12;
+            tBRotZ = 6 - surge * 15;
+            tARotY = 16 + surge * 10;
+            tBRotY = -16 + surge * 13;
+            tBScale = 1.02 + surge * 0.07;
+            tBeam = Math.pow(surge, 0.55);
+            tArc = 0.55 + surge * 1.05;
+            tFlare = surge * 1.5;
+            tShake = surge * 4.8;
+            if (lastBeat !== 3 && k > 0.50) { triggerImpact(cx - 24, cy, 52, 1.5); lastBeat = 3; }
+          } else if (p < 0.92) {
+            // Finale: Smooth shallow depth-of-field rack focus & subscriber stream
+            const k = ease((p - 0.70) / 0.14);
+            tAx = cx - spread - k * 26;
+            tBx = cx + spread - 40 - k * 56;
+            tAy = cy + k * 16 + idleFloat * 0.5;
+            tBy = cy - k * 9 - idleFloat * 0.7;
+            tARotZ = -7 - k * 9;
+            tBRotZ = 3 * (1 - k);
+            tARotY = 20 + k * 14;
+            tBRotY = -12 + k * 8;
+            tAScale = 1 - k * 0.11;
+            tBScale = 1.03 + k * 0.06;
+            tAOp = 1 - k * 0.40;
+            tABlur = k * 1.15;
+            tBeam = Math.max(0, 1 - k * 1.4) * 0.65;
+            tArc = Math.max(0.08, (1 - k * 1.5) * 0.45);
           } else {
-            stageIdx = 3;
-            const k = ease((p - 0.90) / 0.10);
-            ax = (cx - spread - 28) * (1 - k) + (cx - spread) * k;
-            bx = (cx + spread - 104) * (1 - k) + (cx + spread) * k;
-            ay = cy + 18 * (1 - k);
-            by = cy - 10 * (1 - k);
-            aRotZ = -18 * (1 - k) + -6 * k;
-            bRotZ = 6 * k;
-            aRotY = 36 * (1 - k) + 20 * k;
-            bRotY = -4 * (1 - k) + -20 * k;
-            aScale = 0.88 + k * 0.12;
-            bScale = 1.10 - k * 0.10;
-            aOp = 0.58 + k * 0.42;
-            aBlur = 1.2 * (1 - k);
+            // Silky glide back to opening stance
+            const k = ease((p - 0.92) / 0.08);
+            tAx = cx - spread - 26 * (1 - k);
+            tBx = cx + spread - 96 * (1 - k);
+            tAy = cy + 16 * (1 - k) + idleFloat * k;
+            tBy = cy - 9 * (1 - k) - idleFloat * k;
+            tARotZ = -16 * (1 - k) - 5 * k;
+            tBRotZ = 5 * k;
+            tARotY = 34 * (1 - k) + 18 * k;
+            tBRotY = -4 * (1 - k) - 18 * k;
+            tAScale = 0.89 + 0.11 * k;
+            tBScale = 1.09 - 0.09 * k;
+            tAOp = 0.60 + 0.40 * k;
+            tABlur = 1.15 * (1 - k);
             lastBeat = 0;
           }
 
-          // Update dynamic battle dialogue pills cleanly only when stage changes
-          if (stageIdx !== currentStageIdx) {
-            currentStageIdx = stageIdx;
-            const stg = DIALOGUE_STAGES[stageIdx];
-            clashPill.textContent = stg.pill;
-            attrA.textContent = stg.a;
-            attrB.textContent = stg.b;
-            cap.textContent = stg.cap;
+          // Exponentially damped smoothing (100% jitter-free, frame-rate independent)
+          if (!S.init) {
+            S.ax = tAx; S.ay = tAy; S.bx = tBx; S.by = tBy; S.init = true;
+          } else {
+            const f = 1 - Math.exp(-11.5 * dt);
+            const fFast = 1 - Math.exp(-16 * dt);
+            S.ax += (tAx - S.ax) * f;
+            S.ay += (tAy - S.ay) * f;
+            S.aRotZ += (tARotZ - S.aRotZ) * f;
+            S.aRotY += (tARotY - S.aRotY) * f;
+            S.aScale += (tAScale - S.aScale) * f;
+            S.aOp += (tAOp - S.aOp) * f;
+            S.aBlur += (tABlur - S.aBlur) * f;
+            S.bx += (tBx - S.bx) * f;
+            S.by += (tBy - S.by) * f;
+            S.bRotZ += (tBRotZ - S.bRotZ) * f;
+            S.bRotY += (tBRotY - S.bRotY) * f;
+            S.bScale += (tBScale - S.bScale) * f;
+            S.flare += (tFlare - S.flare) * fFast;
+            S.beam += (tBeam - S.beam) * f;
+            S.arcPower += (tArc - S.arcPower) * f;
+            S.shake += (tShake - S.shake) * fFast;
           }
 
-          // Camera impact tremor
-          const sx = shake > 0.25 ? (Math.random() - 0.5) * shake : 0;
-          const sy = shake > 0.25 ? (Math.random() - 0.5) * shake : 0;
-          cam.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+          const ax = S.ax, ay = S.ay, aRotZ = S.aRotZ, aRotY = S.aRotY, aScale = S.aScale, aOp = S.aOp, aBlur = S.aBlur;
+          const bx = S.bx, by = S.by, bRotZ = S.bRotZ, bRotY = S.bRotY, bScale = S.bScale;
+          const flare = S.flare, beam = S.beam, arcPower = S.arcPower, shake = S.shake;
+
+          // Resolve active staggered dialogue beat (Carrier A -> Carrier B back-and-forth)
+          let activeBeat = DIALOGUE_BEATS[0];
+          for (let i = DIALOGUE_BEATS.length - 1; i >= 0; i--) {
+            if (p >= DIALOGUE_BEATS[i].at) { activeBeat = DIALOGUE_BEATS[i]; break; }
+          }
+          const lineKey = activeBeat.at + '|' + activeBeat.speaker;
+          if (lineKey !== lastLineKey) {
+            lastLineKey = lineKey;
+            smoothSwap(clashPill, activeBeat.pill, 'clash-pill');
+            smoothSwap(attrA, activeBeat.a, 'attr-pill attr-a ' + (activeBeat.speaker === 'a' ? 'speaking' : 'muted'));
+            smoothSwap(attrB, activeBeat.b, 'attr-pill attr-b ' + (activeBeat.speaker === 'b' ? 'speaking' : 'muted'));
+            if (cap.textContent !== activeBeat.cap) {
+              cap.style.opacity = '0';
+              setTimeout(() => { cap.textContent = activeBeat.cap; cap.style.opacity = '1'; }, 170);
+            }
+          }
+
+          // Smooth harmonic camera tremor (no jerky random jumps)
+          const sx = shake > 0.15 ? Math.sin(elapsed * 0.048) * shake : 0;
+          const sy = shake > 0.15 ? Math.cos(elapsed * 0.062) * shake * 0.65 : 0;
+          cam.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0)`;
 
           // Update signal indicators
-          const weak = p >= 0.60 && p < 0.92;
+          const weak = p >= 0.66 && p < 0.94;
           barsA.forEach((b, i) => { b.className = 'b' + (i < (weak ? 1 : 2) ? ' on-rust' : ''); });
           lblA.textContent = weak ? 'SIGNAL DROPPED' : 'LEGACY 4G';
           lblB.textContent = weak ? 'SUBSCRIBER WON' : '5G+ NETWORK';
 
-          // Position both 3D SIM shells cleanly (y offset accounts for attr-pill + sig-row)
-          shellA.style.left = (ax - 113) + 'px';
-          shellA.style.transform = `translate3d(0, ${(ay - h * 0.5 - 108).toFixed(1)}px, 0) rotateY(${aRotY.toFixed(1)}deg) rotateZ(${aRotZ.toFixed(1)}deg) scale(${aScale.toFixed(3)})`;
-          shellA.style.opacity = aOp.toFixed(2);
-          shellA.style.filter = aBlur > 0.05 ? `blur(${aBlur.toFixed(2)}px)` : 'none';
+          // Position both 3D SIM shells cleanly
+          shellA.style.left = (ax - 113).toFixed(1) + 'px';
+          shellA.style.transform = `translate3d(0, ${(ay - h * 0.5 - 108).toFixed(1)}px, 0) rotateY(${aRotY.toFixed(2)}deg) rotateZ(${aRotZ.toFixed(2)}deg) scale(${aScale.toFixed(3)})`;
+          shellA.style.opacity = aOp.toFixed(3);
+          shellA.style.filter = aBlur > 0.04 ? `blur(${aBlur.toFixed(2)}px)` : 'none';
 
-          shellB.style.left = (bx - 113) + 'px';
-          shellB.style.transform = `translate3d(0, ${(by - h * 0.5 - 108).toFixed(1)}px, 0) rotateY(${bRotY.toFixed(1)}deg) rotateZ(${bRotZ.toFixed(1)}deg) scale(${bScale.toFixed(3)})`;
+          shellB.style.left = (bx - 113).toFixed(1) + 'px';
+          shellB.style.transform = `translate3d(0, ${(by - h * 0.5 - 108).toFixed(1)}px, 0) rotateY(${bRotY.toFixed(2)}deg) rotateZ(${bRotZ.toFixed(2)}deg) scale(${bScale.toFixed(3)})`;
 
           // === BACKGROUND CINEMA LAYER ===
           // 1. Contained Studio Spotlights
