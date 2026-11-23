@@ -796,13 +796,13 @@ def style_editorial_chart(fig):
 
 
 def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_cohort_str: str = "0"):
-    """Seamless, cinematic 3D motion-graphic battle with rack-focus, anamorphic flares, and studio lighting."""
+    """Seamless, high-intensity cinematic 3D SIM rivalry with dynamic carrier attribute callouts."""
     del churn_rate_pct, active_cohort_str
     html = """
     <!DOCTYPE html>
     <html>
     <head>
-      <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+      <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
       <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -816,24 +816,24 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           position: relative;
           width: 100%;
           max-width: 1080px;
-          height: 410px;
+          height: 445px;
           margin: 0 auto;
           background: transparent;
           overflow: hidden;
-          perspective: 1150px;
+          perspective: 1100px;
           display: flex;
           flex-direction: column;
           justify-content: flex-end;
           align-items: center;
-          padding-bottom: 14px;
+          padding-bottom: 12px;
         }
         #camera {
           position: absolute;
           inset: 0;
           transform-style: preserve-3d;
           will-change: transform;
-          -webkit-mask-image: radial-gradient(ellipse 90% 82% at 50% 48%, #000 55%, rgba(0,0,0,0.6) 76%, transparent 100%);
-          mask-image: radial-gradient(ellipse 90% 82% at 50% 48%, #000 55%, rgba(0,0,0,0.6) 76%, transparent 100%);
+          -webkit-mask-image: radial-gradient(ellipse 92% 86% at 50% 50%, #000 60%, rgba(0,0,0,0.65) 80%, transparent 100%);
+          mask-image: radial-gradient(ellipse 92% 86% at 50% 50%, #000 60%, rgba(0,0,0,0.65) 80%, transparent 100%);
         }
         #battleCanvas {
           position: absolute;
@@ -852,6 +852,28 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           z-index: 6;
         }
 
+        /* Center Battle-Beat Header Pill (never overlaps cards) */
+        .clash-pill {
+          position: absolute;
+          top: 18px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 8;
+          font-family: 'JetBrains Mono', monospace;
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          color: #F2DAB0;
+          background: rgba(24, 22, 19, 0.72);
+          border: 1px solid rgba(226, 194, 142, 0.34);
+          backdrop-filter: blur(8px);
+          padding: 5px 15px;
+          border-radius: 999px;
+          white-space: nowrap;
+          transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+        }
+
         /* 3D Photorealistic Brushed-Metal SIM Cards with Dynamic Depth-of-Field */
         .sim-shell {
           position: absolute;
@@ -863,11 +885,37 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           transform-style: preserve-3d;
           will-change: transform, opacity, filter;
         }
+
+        /* Sleek Floating Carrier Attribute Callout Pill (follows each SIM cleanly above signal row) */
+        .attr-pill {
+          font-family: 'DM Sans', sans-serif;
+          font-size: 11.5px;
+          font-weight: 600;
+          letter-spacing: 0.02em;
+          padding: 5px 12px;
+          border-radius: 999px;
+          margin-bottom: 9px;
+          white-space: nowrap;
+          backdrop-filter: blur(8px);
+          box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+          transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .attr-a {
+          background: rgba(54, 24, 20, 0.84);
+          border: 1px solid rgba(232, 135, 109, 0.62);
+          color: #FFDCD2;
+        }
+        .attr-b {
+          background: rgba(46, 38, 25, 0.86);
+          border: 1px solid rgba(241, 213, 162, 0.72);
+          color: #FFF2D6;
+        }
+
         .sig-row {
           display: flex;
           align-items: center;
           gap: 8px;
-          margin-bottom: 13px;
+          margin-bottom: 10px;
           font-family: 'JetBrains Mono', monospace;
           font-size: 9.5px;
           letter-spacing: 0.16em;
@@ -881,16 +929,16 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           gap: 2.5px;
           height: 11px;
         }
-        .b { width: 3px; border-radius: 1px; background: rgba(255,255,255,0.16); transition: background 0.35s ease, box-shadow 0.35s ease; }
+        .b { width: 3px; border-radius: 1px; background: rgba(255,255,255,0.16); transition: background 0.3s ease, box-shadow 0.3s ease; }
         .b.on-rust { background: #E8876D; box-shadow: 0 0 8px rgba(232,135,109,0.85); }
         .b.on-gold { background: #F1D5A2; box-shadow: 0 0 9px rgba(241,213,162,0.9); }
 
         .sim {
-          width: 228px;
-          height: 140px;
+          width: 226px;
+          height: 138px;
           border-radius: 16px;
           clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
-          padding: 17px 21px;
+          padding: 16px 20px;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
@@ -898,7 +946,6 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           overflow: hidden;
           backface-visibility: hidden;
         }
-        /* Brushed anisotropic metal texture + moving studio key-light reflection */
         .sim::before {
           content: '';
           position: absolute;
@@ -919,36 +966,36 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           left: -85%;
           width: 52%;
           height: 175%;
-          background: linear-gradient(90deg, transparent, rgba(255,252,240,0.28), transparent);
+          background: linear-gradient(90deg, transparent, rgba(255,252,240,0.32), transparent);
           transform: skewX(-24deg);
-          animation: studioSweep 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+          animation: studioSweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
           pointer-events: none;
         }
         @keyframes studioSweep {
-          0%, 52% { left: -85%; }
+          0%, 48% { left: -85%; }
           100% { left: 160%; }
         }
 
         .sim-a {
           background:
-            radial-gradient(circle at 18% 18%, rgba(232, 135, 109, 0.30), transparent 56%),
-            linear-gradient(138deg, #632B23 0%, #3A1814 52%, #1D100F 100%);
-          border: 1px solid rgba(232, 135, 109, 0.58);
+            radial-gradient(circle at 18% 18%, rgba(232, 135, 109, 0.34), transparent 56%),
+            linear-gradient(138deg, #692D24 0%, #3A1814 52%, #1D100F 100%);
+          border: 1px solid rgba(232, 135, 109, 0.62);
           box-shadow:
-            0 30px 65px rgba(0, 0, 0, 0.72),
-            0 0 28px rgba(232, 135, 109, 0.14),
-            inset 0 1px 1px rgba(255, 228, 218, 0.22);
+            0 28px 62px rgba(0, 0, 0, 0.75),
+            0 0 30px rgba(232, 135, 109, 0.16),
+            inset 0 1px 1px rgba(255, 228, 218, 0.24);
           color: #F7F3EC;
         }
         .sim-b {
           background:
-            radial-gradient(circle at 82% 16%, rgba(255, 250, 236, 0.58), transparent 50%),
-            linear-gradient(138deg, #F2DAB0 0%, #C4A06E 48%, #6B5233 100%);
-          border: 1px solid rgba(255, 249, 236, 0.78);
+            radial-gradient(circle at 82% 16%, rgba(255, 250, 236, 0.62), transparent 50%),
+            linear-gradient(138deg, #F4DDB3 0%, #C4A06E 48%, #6B5233 100%);
+          border: 1px solid rgba(255, 249, 236, 0.82);
           box-shadow:
-            0 32px 72px rgba(0, 0, 0, 0.72),
-            0 0 46px rgba(226, 194, 142, 0.24),
-            inset 0 1px 2px rgba(255, 255, 255, 0.6);
+            0 30px 70px rgba(0, 0, 0, 0.75),
+            0 0 46px rgba(226, 194, 142, 0.28),
+            inset 0 1px 2px rgba(255, 255, 255, 0.65);
           color: #171512;
         }
 
@@ -979,7 +1026,7 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
         .net-tag {
           font-family: 'JetBrains Mono', monospace;
           font-size: 10px;
-          font-weight: 500;
+          font-weight: 600;
           letter-spacing: 0.12em;
           opacity: 0.92;
         }
@@ -997,17 +1044,20 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           letter-spacing: 0.015em;
           text-align: center;
           text-shadow: 0 2px 12px rgba(0,0,0,0.8);
-          transition: opacity 0.4s ease;
+          transition: opacity 0.35s ease;
         }
       </style>
     </head>
     <body>
       <div class="stage">
+        <div class="clash-pill" id="clashPill">SIGNAL CLASH · ROUND 01</div>
+
         <div id="camera">
           <canvas id="battleCanvas"></canvas>
 
           <!-- Carrier A · Legacy 4G -->
           <div class="sim-shell" id="shellA">
+            <div class="attr-pill attr-a" id="attrA">“I have loyal customers!”</div>
             <div class="sig-row">
               <span id="lblA">LEGACY 4G</span>
               <div class="bars" id="barsA">
@@ -1031,6 +1081,7 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
 
           <!-- Carrier B · Next-Gen 5G+ -->
           <div class="sim-shell" id="shellB">
+            <div class="attr-pill attr-b" id="attrB">“I have stronger 5G signal!”</div>
             <div class="sig-row">
               <span id="lblB">5G+ NETWORK</span>
               <div class="bars" id="barsB">
@@ -1055,7 +1106,7 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           <canvas id="fgCanvas"></canvas>
         </div>
 
-        <div class="caption" id="cap">Rival telecom plans competing in real time — simulate churn before rollout.</div>
+        <div class="caption" id="cap">Rival telecom plans fighting head-to-head for every subscriber.</div>
       </div>
 
       <script>
@@ -1066,16 +1117,19 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
         const cam = document.getElementById('camera');
         const shellA = document.getElementById('shellA');
         const shellB = document.getElementById('shellB');
+        const attrA = document.getElementById('attrA');
+        const attrB = document.getElementById('attrB');
+        const clashPill = document.getElementById('clashPill');
         const barsA = document.querySelectorAll('#barsA .b');
         const lblA = document.getElementById('lblA');
         const lblB = document.getElementById('lblB');
         const cap = document.getElementById('cap');
 
-        let w = 1000, h = 410;
+        let w = 1000, h = 445;
         function resize() {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           w = bgCanvas.parentElement.clientWidth || 1000;
-          h = bgCanvas.parentElement.clientHeight || 410;
+          h = bgCanvas.parentElement.clientHeight || 445;
           [bgCanvas, fgCanvas].forEach(c => {
             c.width = Math.round(w * dpr);
             c.height = Math.round(h * dpr);
@@ -1085,28 +1139,28 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
         resize();
         window.addEventListener('resize', resize);
 
-        // Cinema atmospheric dust bokeh motes
-        const motes = Array.from({ length: 34 }, () => ({
+        // Cinema atmospheric dust motes
+        const motes = Array.from({ length: 36 }, () => ({
           x: Math.random(),
           y: Math.random(),
           r: 0.8 + Math.random() * 2.1,
-          vx: (Math.random() - 0.5) * 0.00022,
-          vy: -0.00008 - Math.random() * 0.00018,
+          vx: (Math.random() - 0.5) * 0.00028,
+          vy: -0.00010 - Math.random() * 0.00022,
           phase: Math.random() * Math.PI * 2,
           warm: Math.random() > 0.35
         }));
 
         // Luminous subscriber comet streams (A -> B)
-        const comets = Array.from({ length: 28 }, (_, i) => ({
+        const comets = Array.from({ length: 34 }, (_, i) => ({
           t: Math.random(),
-          speed: 0.0032 + Math.random() * 0.0044,
+          speed: 0.0038 + Math.random() * 0.0048,
           arc: (Math.random() - 0.5) * 155,
-          size: 1.4 + Math.random() * 1.9,
+          size: 1.4 + Math.random() * 2.0,
           gold: i % 3 !== 0
         }));
 
-        // Velocity-streaked impact sparks
-        const sparks = Array.from({ length: 46 }, () => ({
+        // High-velocity impact sparks
+        const sparks = Array.from({ length: 68 }, () => ({
           x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, life: 0, gold: true
         }));
 
@@ -1114,26 +1168,73 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
         const rings = [];
 
         function triggerImpact(cx, cy, count, radiusScale) {
-          rings.push({ x: cx, y: cy, r: 14, maxR: 135 * radiusScale, alpha: 0.9 });
-          rings.push({ x: cx, y: cy, r: 6, maxR: 92 * radiusScale, alpha: 0.65 });
+          rings.push({ x: cx, y: cy, r: 10, maxR: 165 * radiusScale, alpha: 0.95, w: 2.2 });
+          rings.push({ x: cx, y: cy, r: 6, maxR: 112 * radiusScale, alpha: 0.72, w: 1.3 });
+          rings.push({ x: cx, y: cy, r: 4, maxR: 68 * radiusScale, alpha: 0.55, w: 1.0 });
           let spawned = 0;
           for (const s of sparks) {
             if (s.life <= 0 && spawned < count) {
               const ang = Math.random() * Math.PI * 2;
-              const spd = 2.4 + Math.random() * 6.2;
+              const spd = 3.2 + Math.random() * 8.2;
               s.x = s.px = cx; s.y = s.py = cy;
               s.vx = Math.cos(ang) * spd;
-              s.vy = Math.sin(ang) * spd * 0.72;
+              s.vy = Math.sin(ang) * spd * 0.78;
               s.life = 1.0;
-              s.gold = Math.random() > 0.28;
+              s.gold = Math.random() > 0.32;
               spawned++;
             }
           }
         }
 
-        const CYCLE = 8400;
+        // Draw jagged high-voltage plasma/signal lightning arc between two points
+        function drawLightning(ctx, x1, y1, x2, y2, jitter, color, width) {
+          const segs = 12;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          for (let i = 1; i < segs; i++) {
+            const u = i / segs;
+            const env = Math.sin(u * Math.PI);
+            const lx = x1 + (x2 - x1) * u;
+            const ly = y1 + (y2 - y1) * u + (Math.random() - 0.5) * jitter * env;
+            ctx.lineTo(lx, ly);
+          }
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.stroke();
+        }
+
+        const CYCLE = 9600;
         let lastBeat = -1;
+        let currentStageIdx = -1;
         const t0 = performance.now();
+
+        const DIALOGUE_STAGES = [
+          {
+            pill: 'ROUND 01 · COVERAGE & LOYALTY',
+            a: '“I have loyal customers!”',
+            b: '“I have stronger 5G signal!”',
+            cap: 'Carrier A defends legacy loyalty as Carrier B challenges with full-bar 5G+.'
+          },
+          {
+            pill: 'ROUND 02 · TARIFF & SPEED CLASH',
+            a: '“Years of brand trust!”',
+            b: '“₹449 Unlimited · Zero drop!”',
+            cap: 'Price-to-speed pressure intensifies — high-usage plans force subscribers to compare.'
+          },
+          {
+            pill: 'FINAL CLASH · RETENTION BREAKPOINT',
+            a: '“Don’t switch your SIM!”',
+            b: '“Zero complaints · Max speed!”',
+            cap: 'Network quality & billing friction tip the balance in a full-power signal showdown.'
+          },
+          {
+            pill: 'SUBSCRIBER MIGRATION · CHURN EVENT',
+            a: '“Signal dropped... churned.”',
+            b: '“New loyal subscriber won!”',
+            cap: 'Better signal & value win the subscriber — model every churn scenario before rollout.'
+          }
+        ];
 
         function ease(x) {
           return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -1150,146 +1251,171 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           fg.clearRect(0, 0, w, h);
 
           const cx = w * 0.5;
-          const cy = h * 0.50;
-          const spread = Math.min(220, w * 0.22);
+          const cy = h * 0.55;
+          const spread = Math.min(225, w * 0.225);
 
-          // 4-Act Cinematic Choreography with 3D Perspective + Rack-Focus
+          // Intense 4-Stage Choreography:
+          // 0.00-0.22: Round 1 aggressive rush + slam #1 + recoil
+          // 0.22-0.44: Round 2 faster counter-slam #2 + sparks + heavy tilt
+          // 0.44-0.66: Final Clash — intense energy struggle + decisive 5G+ shockwave strike!
+          // 0.66-0.90: Knockout rack-focus — Carrier A knocked back blurred, Carrier B surges forward
+          // 0.90-1.00: Smooth reset
           let ax, ay, aRotZ, aRotY, aScale = 1, aOp = 1, aBlur = 0;
           let bx, by, bRotZ, bRotY, bScale = 1;
-          let flare = 0, beam = 0, shake = 0;
+          let flare = 0, beam = 0, shake = 0, arcPower = 0;
+          let stageIdx = 0;
 
           if (p < 0.22) {
-            // Act I: Tense 3D face-off glide
-            const k = ease(p / 0.22);
-            const drift = Math.sin(elapsed * 0.0024) * 5;
-            ax = cx - spread + k * 46;
-            bx = cx + spread - k * 46;
-            ay = cy + drift;
-            by = cy - drift;
-            aRotZ = -4 + k * 2;
-            bRotZ = 4 - k * 2;
-            aRotY = 18 - k * 4;
-            bRotY = -18 + k * 4;
-          } else if (p < 0.37) {
-            // Act II: First clash with anamorphic flash + subtle camera impact tremor
-            const k = (p - 0.22) / 0.15;
-            const hit = Math.sin(k * Math.PI);
-            ax = cx - spread + 46 + hit * 52;
-            bx = cx + spread - 46 - hit * 52;
-            ay = cy - hit * 7;
-            by = cy - hit * 7;
-            aRotZ = -2 + hit * 7;
-            bRotZ = 2 - hit * 7;
-            aRotY = 14 - hit * 10;
-            bRotY = -14 + hit * 10;
-            flare = Math.pow(hit, 1.3);
-            shake = hit * 2.8;
-            if (lastBeat !== 1 && k > 0.38) { triggerImpact(cx, cy, 22, 1.0); lastBeat = 1; }
-          } else if (p < 0.58) {
-            // Act III: 5G+ Power Surge — golden energy wave overwhelms Legacy 4G
-            const k = (p - 0.37) / 0.21;
+            stageIdx = 0;
+            const k = p / 0.22;
+            const hit = k < 0.45 ? ease(k / 0.45) : Math.max(0, 1 - ease((k - 0.45) / 0.55));
+            const lunge = Math.pow(hit, 1.35);
+            ax = cx - spread + lunge * 102;
+            bx = cx + spread - lunge * 102;
+            ay = cy - lunge * 10;
+            by = cy - lunge * 10;
+            aRotZ = -6 + lunge * 14;
+            bRotZ = 6 - lunge * 14;
+            aRotY = 20 - lunge * 16;
+            bRotY = -20 + lunge * 16;
+            flare = Math.pow(lunge, 2.2) * 1.15;
+            arcPower = lunge * 0.65;
+            shake = lunge > 0.72 ? (lunge - 0.72) * 18 : 0;
+            if (lastBeat !== 1 && k > 0.42) { triggerImpact(cx, cy, 28, 1.05); lastBeat = 1; }
+          } else if (p < 0.44) {
+            stageIdx = 1;
+            const k = (p - 0.22) / 0.22;
+            const hit = k < 0.42 ? ease(k / 0.42) : Math.max(0, 1 - ease((k - 0.42) / 0.58));
+            const lunge = Math.pow(hit, 1.2);
+            ax = cx - spread + 14 + lunge * 106;
+            bx = cx + spread - 14 - lunge * 112;
+            ay = cy + Math.sin(k * Math.PI * 2) * 7 - lunge * 12;
+            by = cy - Math.sin(k * Math.PI * 2) * 7 - lunge * 12;
+            aRotZ = -8 + lunge * 16;
+            bRotZ = 8 - lunge * 18;
+            aRotY = 22 - lunge * 18;
+            bRotY = -22 + lunge * 18;
+            bScale = 1 + lunge * 0.04;
+            flare = Math.pow(lunge, 1.8) * 1.35;
+            arcPower = 0.35 + lunge * 0.85;
+            beam = lunge * 0.55;
+            shake = lunge > 0.68 ? (lunge - 0.68) * 22 : 0;
+            if (lastBeat !== 2 && k > 0.38) { triggerImpact(cx - 8, cy, 38, 1.2); lastBeat = 2; }
+          } else if (p < 0.66) {
+            stageIdx = 2;
+            const k = (p - 0.44) / 0.22;
             const surge = Math.sin(k * Math.PI);
-            ax = cx - spread + 28 + surge * 34;
-            bx = cx + spread - 44 - surge * 60;
-            ay = cy + surge * 5;
-            by = cy - surge * 9;
-            aRotZ = -5 + surge * 4;
-            bRotZ = 4 - surge * 7;
-            aRotY = 16 + surge * 6;
-            bRotY = -14 + surge * 10;
-            bScale = 1 + surge * 0.04;
-            beam = Math.pow(surge, 0.65);
-            flare = surge * 1.2;
-            shake = surge * 3.4;
-            if (lastBeat !== 2 && k > 0.42) { triggerImpact(cx - 20, cy, 34, 1.25); lastBeat = 2; }
-          } else if (p < 0.87) {
-            // Act IV: Cinematic Shallow Depth-of-Field Rack Focus — Carrier B claims the spotlight
-            const k = Math.min(1, ease((p - 0.58) / 0.15));
-            const floatB = Math.sin(elapsed * 0.0028) * 3.5;
-            ax = cx - spread - k * 24;
-            bx = cx + spread - 44 - k * 54;
-            ay = cy + k * 14;
-            by = cy - k * 7 + floatB;
-            aRotZ = -6 - k * 7;
+            const jitterA = Math.sin(elapsed * 0.055) * 4 * surge;
+            const jitterB = Math.cos(elapsed * 0.055) * 3 * surge;
+            ax = cx - spread + 42 + surge * 58 + jitterA;
+            bx = cx + spread - 46 - surge * 76 + jitterB;
+            ay = cy + surge * 8 + jitterA * 0.5;
+            by = cy - surge * 14 + jitterB * 0.4;
+            aRotZ = -4 + surge * 12;
+            bRotZ = 6 - surge * 15;
+            aRotY = 16 + surge * 10;
+            bRotY = -16 + surge * 14;
+            bScale = 1.02 + surge * 0.07;
+            beam = Math.pow(surge, 0.55);
+            arcPower = 0.6 + surge * 1.1;
+            flare = surge * 1.55;
+            shake = surge * 6.5;
+            if (lastBeat !== 3 && k > 0.48) { triggerImpact(cx - 26, cy, 56, 1.55); lastBeat = 3; }
+          } else if (p < 0.90) {
+            stageIdx = 3;
+            const k = Math.min(1, ease((p - 0.66) / 0.14));
+            const floatB = Math.sin(elapsed * 0.003) * 4;
+            ax = cx - spread - k * 28;
+            bx = cx + spread - 46 - k * 58;
+            ay = cy + k * 18;
+            by = cy - k * 10 + floatB;
+            aRotZ = -8 - k * 10;
             bRotZ = 2 * (1 - k);
-            aRotY = 20 + k * 12;
-            bRotY = -12 + k * 8;
-            aScale = 1 - k * 0.10;
-            bScale = 1.02 + k * 0.07;
+            aRotY = 22 + k * 14;
+            bRotY = -10 + k * 6;
+            aScale = 1 - k * 0.12;
+            bScale = 1.03 + k * 0.07;
             aOp = 1 - k * 0.42;
-            aBlur = k * 1.25;
-            beam = Math.max(0, 1 - k * 1.3) * 0.7;
+            aBlur = k * 1.2;
+            beam = Math.max(0, 1 - k * 1.35) * 0.75;
+            arcPower = Math.max(0, 1 - k * 1.5) * 0.5;
           } else {
-            // Silky cinematic reset
-            const k = ease((p - 0.87) / 0.13);
-            ax = (cx - spread - 24) * (1 - k) + (cx - spread) * k;
-            bx = (cx + spread - 98) * (1 - k) + (cx + spread) * k;
-            ay = cy + 14 * (1 - k);
-            by = cy - 7 * (1 - k);
-            aRotZ = -13 * (1 - k) + -4 * k;
-            bRotZ = 4 * k;
-            aRotY = 32 * (1 - k) + 18 * k;
-            bRotY = -4 * (1 - k) + -18 * k;
-            aScale = 0.90 + k * 0.10;
-            bScale = 1.09 - k * 0.09;
+            stageIdx = 3;
+            const k = ease((p - 0.90) / 0.10);
+            ax = (cx - spread - 28) * (1 - k) + (cx - spread) * k;
+            bx = (cx + spread - 104) * (1 - k) + (cx + spread) * k;
+            ay = cy + 18 * (1 - k);
+            by = cy - 10 * (1 - k);
+            aRotZ = -18 * (1 - k) + -6 * k;
+            bRotZ = 6 * k;
+            aRotY = 36 * (1 - k) + 20 * k;
+            bRotY = -4 * (1 - k) + -20 * k;
+            aScale = 0.88 + k * 0.12;
+            bScale = 1.10 - k * 0.10;
             aOp = 0.58 + k * 0.42;
-            aBlur = 1.25 * (1 - k);
+            aBlur = 1.2 * (1 - k);
             lastBeat = 0;
           }
 
-          // Subtle micro camera tremor on impact
-          const sx = shake > 0.2 ? (Math.random() - 0.5) * shake : 0;
-          const sy = shake > 0.2 ? (Math.random() - 0.5) * shake : 0;
+          // Update dynamic battle dialogue pills cleanly only when stage changes
+          if (stageIdx !== currentStageIdx) {
+            currentStageIdx = stageIdx;
+            const stg = DIALOGUE_STAGES[stageIdx];
+            clashPill.textContent = stg.pill;
+            attrA.textContent = stg.a;
+            attrB.textContent = stg.b;
+            cap.textContent = stg.cap;
+          }
+
+          // Camera impact tremor
+          const sx = shake > 0.25 ? (Math.random() - 0.5) * shake : 0;
+          const sy = shake > 0.25 ? (Math.random() - 0.5) * shake : 0;
           cam.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
 
-          // Update signal indicators & clean single caption
-          const weak = p >= 0.53 && p < 0.90;
+          // Update signal indicators
+          const weak = p >= 0.60 && p < 0.92;
           barsA.forEach((b, i) => { b.className = 'b' + (i < (weak ? 1 : 2) ? ' on-rust' : ''); });
           lblA.textContent = weak ? 'SIGNAL DROPPED' : 'LEGACY 4G';
           lblB.textContent = weak ? 'SUBSCRIBER WON' : '5G+ NETWORK';
-          cap.textContent = weak
-            ? 'Faster speeds and smarter value pull subscribers from Legacy 4G to Next-Gen 5G.'
-            : 'Rival telecom plans competing in real time — simulate churn before rollout.';
 
-          // Apply true 3D transforms + rack-focus depth blur
-          shellA.style.left = (ax - 114) + 'px';
-          shellA.style.transform = `translate3d(0, ${(ay - h * 0.5 - 86).toFixed(1)}px, 0) rotateY(${aRotY.toFixed(1)}deg) rotateZ(${aRotZ.toFixed(1)}deg) scale(${aScale.toFixed(3)})`;
+          // Position both 3D SIM shells cleanly (y offset accounts for attr-pill + sig-row)
+          shellA.style.left = (ax - 113) + 'px';
+          shellA.style.transform = `translate3d(0, ${(ay - h * 0.5 - 108).toFixed(1)}px, 0) rotateY(${aRotY.toFixed(1)}deg) rotateZ(${aRotZ.toFixed(1)}deg) scale(${aScale.toFixed(3)})`;
           shellA.style.opacity = aOp.toFixed(2);
           shellA.style.filter = aBlur > 0.05 ? `blur(${aBlur.toFixed(2)}px)` : 'none';
 
-          shellB.style.left = (bx - 114) + 'px';
-          shellB.style.transform = `translate3d(0, ${(by - h * 0.5 - 86).toFixed(1)}px, 0) rotateY(${bRotY.toFixed(1)}deg) rotateZ(${bRotZ.toFixed(1)}deg) scale(${bScale.toFixed(3)})`;
+          shellB.style.left = (bx - 113) + 'px';
+          shellB.style.transform = `translate3d(0, ${(by - h * 0.5 - 108).toFixed(1)}px, 0) rotateY(${bRotY.toFixed(1)}deg) rotateZ(${bRotZ.toFixed(1)}deg) scale(${bScale.toFixed(3)})`;
 
           // === BACKGROUND CINEMA LAYER ===
-          // 1. Tightly contained Studio Spotlights (smooth falloff well inside viewport bounds)
+          // 1. Contained Studio Spotlights
           const spotA = bg.createRadialGradient(ax, ay, 8, ax, ay, 148);
-          spotA.addColorStop(0, `rgba(232, 135, 109, ${0.10 * aOp})`);
+          spotA.addColorStop(0, `rgba(232, 135, 109, ${(0.11 + arcPower * 0.06) * aOp})`);
           spotA.addColorStop(0.55, `rgba(232, 135, 109, ${0.03 * aOp})`);
           spotA.addColorStop(1, 'rgba(232, 135, 109, 0)');
           bg.fillStyle = spotA;
           bg.beginPath(); bg.arc(ax, ay, 148, 0, Math.PI * 2); bg.fill();
 
           const spotB = bg.createRadialGradient(bx, by, 10, bx, by, 168);
-          spotB.addColorStop(0, `rgba(226, 194, 142, ${weak ? 0.16 : 0.11})`);
-          spotB.addColorStop(0.5, `rgba(226, 194, 142, ${weak ? 0.05 : 0.03})`);
+          spotB.addColorStop(0, `rgba(226, 194, 142, ${weak ? 0.17 : 0.12 + arcPower * 0.07})`);
+          spotB.addColorStop(0.5, `rgba(226, 194, 142, ${weak ? 0.05 : 0.035})`);
           spotB.addColorStop(1, 'rgba(226, 194, 142, 0)');
           bg.fillStyle = spotB;
           bg.beginPath(); bg.arc(bx, by, 168, 0, Math.PI * 2); bg.fill();
 
-          // 2. Reflective Studio Floor Horizon + Soft Dynamic Contact Shadows
-          const floorY = cy + 106;
+          // 2. Studio Horizon + Soft Contact Shadows
+          const floorY = cy + 104;
           const horizGrad = bg.createLinearGradient(cx - 380, floorY, cx + 380, floorY);
           horizGrad.addColorStop(0, 'rgba(226, 194, 142, 0)');
-          horizGrad.addColorStop(0.5, 'rgba(226, 194, 142, 0.15)');
+          horizGrad.addColorStop(0.5, `rgba(226, 194, 142, ${0.14 + flare * 0.12})`);
           horizGrad.addColorStop(1, 'rgba(226, 194, 142, 0)');
           bg.strokeStyle = horizGrad;
           bg.lineWidth = 1;
           bg.beginPath(); bg.moveTo(cx - 380, floorY); bg.lineTo(cx + 380, floorY); bg.stroke();
 
-          // Soft elliptical floor reflections under both SIMs
           [
             { x: ax, y: floorY + 2, rx: 98 * aScale, col: `rgba(232,135,109,${0.12 * aOp})` },
-            { x: bx, y: floorY + 2, rx: 112 * bScale, col: `rgba(226,194,142,${weak ? 0.22 : 0.14})` }
+            { x: bx, y: floorY + 2, rx: 112 * bScale, col: `rgba(226,194,142,${weak ? 0.22 : 0.15})` }
           ].forEach(sh => {
             bg.save();
             bg.translate(sh.x, sh.y);
@@ -1302,14 +1428,14 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
             bg.restore();
           });
 
-          // 3. Atmospheric Drifting Cinema Dust Motes
+          // 3. Cinema Dust Motes
           motes.forEach(m => {
             m.x = (m.x + m.vx + 1) % 1;
             m.y = (m.y + m.vy + 1) % 1;
             const mx = m.x * w, my = m.y * h;
             const edgeFade = Math.sin(m.x * Math.PI) * Math.sin(m.y * Math.PI);
             const twinkle = 0.45 + 0.55 * Math.sin(elapsed * 0.002 + m.phase);
-            const alpha = edgeFade * twinkle * 0.35;
+            const alpha = edgeFade * twinkle * 0.36;
             bg.fillStyle = m.warm ? `rgba(241, 213, 162, ${alpha})` : `rgba(105, 189, 180, ${alpha})`;
             bg.beginPath(); bg.arc(mx, my, m.r, 0, Math.PI * 2); bg.fill();
           });
@@ -1317,37 +1443,37 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           // 4. Layered Harmonic Electromagnetic Signal Ribbons
           for (let wIdx = 0; wIdx < 4; wIdx++) {
             bg.beginPath();
-            const startX = ax + 68;
-            const endX = bx - 68;
+            const startX = ax + 64;
+            const endX = bx - 64;
             const steps = 48;
             for (let i = 0; i <= steps; i++) {
               const u = i / steps;
               const x = startX + (endX - startX) * u;
               const env = Math.sin(u * Math.PI);
-              const amp = (11 + beam * 26 + wIdx * 5) * env;
-              const freq = 6.5 + wIdx * 2.2;
-              const y = cy + Math.sin(u * freq - elapsed * (0.005 + wIdx * 0.0013) + wIdx * 1.1) * amp;
+              const amp = (12 + beam * 30 + wIdx * 5) * env;
+              const freq = 7 + wIdx * 2.4;
+              const y = cy + Math.sin(u * freq - elapsed * (0.0065 + wIdx * 0.0016) + wIdx * 1.1) * amp;
               if (i === 0) bg.moveTo(x, y); else bg.lineTo(x, y);
             }
             const grad = bg.createLinearGradient(startX, cy, endX, cy);
-            grad.addColorStop(0, `rgba(232, 135, 109, ${0.16 + beam * 0.35})`);
-            grad.addColorStop(0.5, `rgba(248, 232, 198, ${0.34 + beam * 0.62})`);
-            grad.addColorStop(1, `rgba(105, 189, 180, ${0.22 + beam * 0.38})`);
+            grad.addColorStop(0, `rgba(232, 135, 109, ${0.20 + beam * 0.42})`);
+            grad.addColorStop(0.5, `rgba(255, 240, 208, ${0.38 + beam * 0.62})`);
+            grad.addColorStop(1, `rgba(105, 189, 180, ${0.24 + beam * 0.42})`);
             bg.strokeStyle = grad;
-            bg.lineWidth = wIdx === 1 ? 2.4 : 1.15;
+            bg.lineWidth = wIdx === 1 ? 2.6 : 1.25;
             bg.stroke();
           }
 
-          // 5. Luminous Subscriber Migration Comet Trails (Carrier A -> Carrier B)
+          // 5. Subscriber Migration Comet Trails (Carrier A -> Carrier B)
           comets.forEach(c => {
-            c.t += c.speed * (weak ? 1.65 : 1.0);
+            c.t += c.speed * (weak ? 1.8 : 1.15);
             if (c.t > 1) c.t = 0;
             const x0 = ax + 38, y0 = cy;
             const x2 = bx - 38, y2 = cy;
             const x1 = cx, y1 = cy + c.arc;
             const [hx, hy] = bezierPt(c.t, x0, y0, x1, y1, x2, y2);
-            const [tx, ty] = bezierPt(Math.max(0, c.t - 0.065), x0, y0, x1, y1, x2, y2);
-            const alpha = Math.sin(c.t * Math.PI) * (weak ? 0.92 : 0.72);
+            const [tx, ty] = bezierPt(Math.max(0, c.t - 0.072), x0, y0, x1, y1, x2, y2);
+            const alpha = Math.sin(c.t * Math.PI) * (weak ? 0.95 : 0.75);
             const tg = bg.createLinearGradient(tx, ty, hx, hy);
             const rgb = c.gold ? '241, 213, 162' : '105, 189, 180';
             tg.addColorStop(0, `rgba(${rgb}, 0)`);
@@ -1364,55 +1490,66 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
           // === FOREGROUND OPTICAL CINEMA LAYER (Above SIM Cards) ===
           fg.globalCompositeOperation = 'lighter';
 
-          // 6. Anamorphic Horizontal Cinema Lens Flare + Core Glow on Clash/Surge
-          if (flare > 0.03) {
-            const fx = cx - (beam > 0 ? 12 : 0);
-            // Soft core bloom
-            const bloom = fg.createRadialGradient(fx, cy, 2, fx, cy, 110 * flare + 24);
-            bloom.addColorStop(0, `rgba(255, 252, 240, ${Math.min(0.88, flare * 0.75)})`);
-            bloom.addColorStop(0.28, `rgba(241, 213, 162, ${flare * 0.36})`);
-            bloom.addColorStop(1, 'rgba(226, 194, 142, 0)');
-            fg.fillStyle = bloom;
-            fg.beginPath(); fg.arc(fx, cy, 110 * flare + 24, 0, Math.PI * 2); fg.fill();
-
-            // Iconic razor-thin horizontal anamorphic lens streak
-            const streakW = Math.min(w * 0.44, 340 * flare + 80);
-            const streakGrad = fg.createLinearGradient(fx - streakW, cy, fx + streakW, cy);
-            streakGrad.addColorStop(0, 'rgba(241, 213, 162, 0)');
-            streakGrad.addColorStop(0.35, `rgba(241, 213, 162, ${flare * 0.32})`);
-            streakGrad.addColorStop(0.5, `rgba(255, 253, 245, ${Math.min(0.95, flare * 0.85)})`);
-            streakGrad.addColorStop(0.65, `rgba(241, 213, 162, ${flare * 0.32})`);
-            streakGrad.addColorStop(1, 'rgba(241, 213, 162, 0)');
-            fg.fillStyle = streakGrad;
-            fg.fillRect(fx - streakW, cy - 1.5, streakW * 2, 3);
+          // 6. High-Voltage Signal Clash Lightning Arcs during intense clashes
+          if (arcPower > 0.12) {
+            const xLeft = ax + 82;
+            const xRight = bx - 82;
+            const midX = cx - (beam > 0.3 ? 16 : 0);
+            drawLightning(fg, xLeft, cy, midX, cy, 34 * arcPower, `rgba(232, 135, 109, ${Math.min(0.85, arcPower * 0.75)})`, 1.7);
+            drawLightning(fg, xRight, cy, midX, cy, 38 * arcPower, `rgba(248, 224, 174, ${Math.min(0.95, arcPower * 0.85)})`, 2.0);
+            if (arcPower > 0.55) {
+              drawLightning(fg, xLeft, cy - 12, xRight, cy + 12, 46 * arcPower, `rgba(255, 250, 232, ${Math.min(0.75, arcPower * 0.55)})`, 1.1);
+            }
           }
 
-          // 7. Expanding Optical Shockwave Rings
+          // 7. Intense Anamorphic Horizontal Lens Flare + Core Bloom
+          if (flare > 0.03) {
+            const fx = cx - (beam > 0.25 ? 16 : 0);
+            const bloomR = 115 * flare + 24;
+            const bloom = fg.createRadialGradient(fx, cy, 2, fx, cy, bloomR);
+            bloom.addColorStop(0, `rgba(255, 253, 244, ${Math.min(0.95, flare * 0.82)})`);
+            bloom.addColorStop(0.26, `rgba(241, 213, 162, ${Math.min(0.65, flare * 0.42)})`);
+            bloom.addColorStop(1, 'rgba(226, 194, 142, 0)');
+            fg.fillStyle = bloom;
+            fg.beginPath(); fg.arc(fx, cy, bloomR, 0, Math.PI * 2); fg.fill();
+
+            const streakW = Math.min(w * 0.46, 380 * flare + 85);
+            const streakGrad = fg.createLinearGradient(fx - streakW, cy, fx + streakW, cy);
+            streakGrad.addColorStop(0, 'rgba(241, 213, 162, 0)');
+            streakGrad.addColorStop(0.32, `rgba(241, 213, 162, ${Math.min(0.55, flare * 0.36)})`);
+            streakGrad.addColorStop(0.5, `rgba(255, 254, 248, ${Math.min(1.0, flare * 0.92)})`);
+            streakGrad.addColorStop(0.68, `rgba(241, 213, 162, ${Math.min(0.55, flare * 0.36)})`);
+            streakGrad.addColorStop(1, 'rgba(241, 213, 162, 0)');
+            fg.fillStyle = streakGrad;
+            fg.fillRect(fx - streakW, cy - 1.8, streakW * 2, 3.6);
+          }
+
+          // 8. Expanding Triple Optical Shockwave Rings
           for (let i = rings.length - 1; i >= 0; i--) {
             const r = rings[i];
-            r.r += (r.maxR - r.r) * 0.11;
-            r.alpha *= 0.91;
+            r.r += (r.maxR - r.r) * 0.13;
+            r.alpha *= 0.90;
             if (r.alpha < 0.02) {
               rings.splice(i, 1);
             } else {
-              fg.strokeStyle = `rgba(241, 213, 162, ${r.alpha * 0.65})`;
-              fg.lineWidth = 1.6;
+              fg.strokeStyle = `rgba(241, 213, 162, ${r.alpha * 0.72})`;
+              fg.lineWidth = r.w;
               fg.beginPath(); fg.arc(r.x, r.y, r.r, 0, Math.PI * 2); fg.stroke();
             }
           }
 
-          // 8. Velocity-Streaked Golden Impact Embers
+          // 9. High-Velocity Golden & Copper Impact Embers
           for (const s of sparks) {
             if (s.life > 0) {
               s.px = s.x; s.py = s.y;
               s.x += s.vx; s.y += s.vy;
-              s.vx *= 0.945; s.vy = s.vy * 0.945 + 0.04;
-              s.life -= 0.026;
+              s.vx *= 0.935; s.vy = s.vy * 0.935 + 0.05;
+              s.life -= 0.025;
               if (s.life > 0) {
                 fg.strokeStyle = s.gold
-                  ? `rgba(255, 242, 206, ${s.life})`
+                  ? `rgba(255, 244, 212, ${s.life})`
                   : `rgba(232, 135, 109, ${s.life})`;
-                fg.lineWidth = 1.8 * s.life + 0.5;
+                fg.lineWidth = 2.0 * s.life + 0.6;
                 fg.lineCap = 'round';
                 fg.beginPath();
                 fg.moveTo(s.px, s.py);
@@ -1430,5 +1567,4 @@ def render_sim_battle_decision_animation(churn_rate_pct: float = 29.0, active_co
     </body>
     </html>
     """
-    components.html(html, height=418, scrolling=False)
- t
+    components.html(html, height=452, scrolling=False)
